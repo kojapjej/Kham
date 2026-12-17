@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>بورصة تدوير صناعي — Tadweer Industrial By-products Exchange</title>
-<meta name="claude:search" content="بورصة عربية تجريبية لتداول المخلفات والمواد الثانوية من المحاجر والمصانع في شمال الشرقية بعُمان. فيها لوحة تداول وسجل أوامر ومحرك مطابقة وعقود توريد ومزادات ومقاصة وقواعد البورصة وبيانات قطاع حقيقية بمراجع. تصميم بألوان الرخام والجرافيت، وتشبه شاشات البورصات وأسواق السلع.">
-<meta name="description" content="بورصة تدوير صناعي: سوق منظّم بعقود قياسية ودفتر أوامر ومقاصة لتداول المواد الثانوية من المحاجر والمصانع في المضيبي وشمال الشرقية.">
+<title>تدوير صناعي — سوق منظّم للمواد الثانوية بصيغة البورصة</title>
+<meta name="claude:search" content="تدوير صناعي سوق عربي تجريبي منظّم بصيغة البورصة لبيع المواد الثانوية من المحاجر والكسارات والمصانع في شمال الشرقية بعُمان. الصفحة الرئيسية مزاد أسبوعي كل أحد بعطاءات مختومة وزر لتشغيل المزاد تجريبياً وعرض الفائزين. فيه أيضاً أسعار واصلة حسب الولاية مع خريطة مبسّطة، ومؤشر أسعار شهري بمصادر حقيقية ونشرة قابلة للنسخ، وعقود توريد لستة أو اثني عشر شهراً. تصميم هادئ بألوان الرخام والجرافيت والنحاس.">
+<meta name="description" content="تدوير صناعي: سوق منظّم للمواد الثانوية بصيغة البورصة في شمال الشرقية — مزاد أسبوعي، أسعار حسب المنطقة، مؤشر شهري، وعقود توريد.">
 <meta name="theme-color" content="#1E2227">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -14,15 +14,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/exchange.css">
+<link rel="stylesheet" href="css/market.css">
 </head>
 <body>
 <a class="skip" href="#app">تخطَّ إلى المحتوى</a>
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#/" aria-label="بورصة تدوير صناعي">
+    <a class="brand" href="#/" aria-label="تدوير صناعي">
       <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1E2227"/><path d="M11 25.5 20 11l9 14.5" fill="none" stroke="#F3F0EA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 29h11" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="21.5" r="2.4" fill="#B8742A"/></svg>
-      <span class="brand-txt"><b data-i="brand">بورصة تدوير صناعي</b><small data-i="brandSub">للمواد الثانوية · شمال الشرقية</small></span>
+      <span class="brand-txt"><b data-i="brand">تدوير صناعي</b><small data-i="brandSub">سوق منظّم للمواد الثانوية · شمال الشرقية</small></span>
     </a>
     <nav class="mainnav" id="mainnav" aria-label="التنقل الرئيسي"></nav>
     <div class="top-actions">
@@ -30,7 +30,6 @@
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button>
     </div>
   </div>
-  <div class="tickerbar" id="tickerbar" aria-label="شريط الأسعار"></div>
 </header>
 <div class="drawer" id="drawer" aria-hidden="true"><div class="drawer-bg" data-close></div><div class="drawer-panel" role="dialog" aria-label="القائمة"><div class="drawer-head"><b data-i="menu">كل الصفحات</b><button class="icon-btn" data-close aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><nav id="drawernav"></nav><div class="drawer-foot" id="drawerFoot"></div></div></div>
 
@@ -44,13 +43,15 @@
 <script src="js/data.js"></script>
 <script src="js/lib.js"></script>
 <script src="js/realdata.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/exchange.js"></script>
+<script src="js/auction.js"></script>
+<script src="js/market.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ui.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/screens2.js"></script>
-<script src="js/screens3.js"></script>
-<script src="js/screens4.js"></script>
+<script src="js/screens-auction.js"></script>
+<script src="js/screens-prices.js"></script>
+<script src="js/screens-info.js"></script>
 <script>
   (function () {
     try {

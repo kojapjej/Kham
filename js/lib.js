@@ -1,4 +1,4 @@
-/* Tadweer Sinaei — core helpers: i18n, storage, matching engine, textures, pseudo-QR, SVG charts */
+/* Tadweer — core helpers: i18n, storage, buyer-seller fit scoring, textures, pseudo-QR, SVG charts */
 (function () {
   "use strict";
   const A = TD.assumptions;
@@ -17,10 +17,13 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- storage ---------- */
+  /* localStorage with an in-memory fallback, so the demo still works in a sandboxed iframe without storage */
+  const MEM = {};
   const store = {
-    get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sandbox without storage */ } },
-    reset() { ["td_listings", "td_passports", "td_quotes"].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} }); }
+    get(k, def) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) { /* no storage */ } return k in MEM ? JSON.parse(MEM[k]) : def; },
+    set(k, v) { MEM[k] = JSON.stringify(v); try { localStorage.setItem(k, MEM[k]); } catch (e) { /* sandbox without storage: memory only */ } },
+    del(k) { delete MEM[k]; try { localStorage.removeItem(k); } catch (e) {} },
+    reset() { ["td_listings", "td_passports", "td_quotes", "td_inv"].forEach((k) => store.del(k)); }
   };
 
   /* ---------- deterministic random ---------- */
@@ -81,10 +84,10 @@
         if (fit < 1) notes.push(L("مطابقة بديلة بعد معالجة", "Substitute match after processing"));
         const km = roadKm(src, b);
         const qty = Math.min(waste.tonnes_month, n.tonnes_month);
-        const X = window.TDX, nsym = X ? X.symOf(n.material) : null;
-        const mkt = nsym ? X.quote(nsym).last : null;
+        const M = window.TDM, known = M && M.mat(n.material);
+        const mkt = known ? M.refPrice(n.material) : null;
         const price = Math.round((mkt != null ? Math.min(mkt, n.max_price_omr_t) : n.max_price_omr_t * 0.8) * 100) / 100;
-        const fee = nsym ? X.feePerT(nsym, price) : 0;
+        const fee = known ? M.feePerT(n.material) : 0;
         const perT = netPerT({ disposal, price, km, rate: A.transport_omr_per_tonne_km, loading: A.loading_omr_per_tonne, commission: 0, fee });
         const net = perT * qty;
         const distS = clamp(1 - km / 250, 0, 1);
