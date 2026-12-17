@@ -10,8 +10,12 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   /* network-first so a fresh deploy is always shown; the cache is only an offline fallback */
-  e.respondWith(fetch(req).then((res) => {
+  /* a slow network falls back to the cache after 4 s instead of hanging */
+  const net = fetch(req).then((res) => {
     if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
     return res;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html"))));
+  });
+  const cached = () => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html"));
+  const slow = new Promise((resolve) => setTimeout(resolve, 4000)).then(() => cached().then((hit) => hit || net));
+  e.respondWith(Promise.race([net, slow]).catch(() => cached()));
 });

@@ -225,7 +225,7 @@
           markers: [{ x: v.km, y: r.monthly, color: "#1E2227", label: L("الحالي ", "Now ") + nf(v.km) + L(" كم", " km") }, { x: r.be, y: 0, color: "#A4473A", label: L("التعادل ", "Break-even ") + nf(r.be, 1) + L(" كم", " km"), row: 1 }],
           xTitle: L("المسافة (كم)", "Distance (km)"), yTitle: L("ر.ع/شهر", "OMR/month"), label: "sensitivity" });
         $("#rFormula").innerHTML =
-          `<span class="m">// net value per tonne = sale + avoided disposal − transport − sorting − processing − fee</span><br>net/t = P + D − (d×r + L) − S − Pr − fee<br>` +
+          `<span class="m">// net value per tonne = sale + avoided disposal − transport (distance × rate + loading) − sorting − processing − fee</span><br>net/t = P + D − (d×r + L) − S − Pr − fee<br>` +
           `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c">${v.price}</span> + <span class="c">${v.disposal}</span> − (<span class="c">${v.km}</span>×<span class="c">${v.rate}</span> + <span class="c">${v.loading}</span>) − <span class="c">${v.sorting}</span> − <span class="c">${v.processing}</span> − <span class="c">${v.fee}</span> = <span class="g">${nf(r.perT, 3)} OMR/t</span><br>` +
           `monthly = net/t × Q = ${nf(r.perT, 3)} × ${nf(v.qty)} = <span class="g">${nf(r.monthly, 2)} OMR</span><br>` +
           

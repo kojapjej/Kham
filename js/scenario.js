@@ -216,7 +216,7 @@
         const g = e.target.closest("[data-go]"); if (g && !g.disabled) { const s = get(); if (s.confirmed && +g.dataset.go < 6) { s.confirmed = false; put(s); } return go(+g.dataset.go); }
         const n = e.target.closest("[data-next]"); if (n) return go(+n.dataset.next);
         const p = e.target.closest("[data-pick]");
-        if (p) { const [bid, nm] = p.dataset.pick.split("|"); const s = get(); const c = match(s.listing).find((x) => x.buyer.id === bid && x.need.material === nm); s.match = { buyerId: bid, needMat: nm, qty: c.qty, km: c.km, price: c.price, fee: c.fee, score: c.score }; s.use = null; s.over = {}; put(s); return TDA.render(); }
+        if (p) { const [bid, nm] = p.dataset.pick.split("|"); const s = get(); const c = s.listing && match(s.listing).find((x) => x.buyer.id === bid && x.need.material === nm); if (!c) return TDA.render(); s.match = { buyerId: bid, needMat: nm, qty: c.qty, km: c.km, price: c.price, fee: c.fee, score: c.score }; s.use = null; s.over = {}; put(s); return TDA.render(); }
         const u = e.target.closest("[data-use]"); if (u) { const s = get(); s.use = u.dataset.use; s.over = {}; put(s); return TDA.render(); }
         if (e.target.closest("#scnConfirm")) { const s = get(); s.confirmed = true; s.step = 6; s.maxStep = 6; put(s); toast(L("أُكّدت الصفقة التجريبية وأُضيفت إلى لوحة الفرص", "Demo deal confirmed and added to the board")); TDA.render(); window.scrollTo({ top: 0 }); }
       };
