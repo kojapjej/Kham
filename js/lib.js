@@ -23,7 +23,7 @@
     get(k, def) { try { const v = localStorage.getItem(k); if (v != null) return JSON.parse(v); } catch (e) { /* no storage */ } return k in MEM ? JSON.parse(MEM[k]) : def; },
     set(k, v) { MEM[k] = JSON.stringify(v); try { localStorage.setItem(k, MEM[k]); } catch (e) { /* sandbox without storage: memory only */ } },
     del(k) { delete MEM[k]; try { localStorage.removeItem(k); } catch (e) {} },
-    reset() { ["td_listings", "td_passports", "td_quotes", "td_inv"].forEach((k) => store.del(k)); }
+    reset() { ["td_listings", "td_passports", "td_quotes", "td_inv", "td_scn"].forEach((k) => store.del(k)); }
   };
 
   /* ---------- deterministic random ---------- */
@@ -56,10 +56,11 @@
   const roadKm = (a, b) => haversine(a, b) * ROAD;
 
   /* ---------- economics (single source of truth for the per-tonne formula) ----------
-     seller net per tonne = disposal avoided + sale price − distance × rate − loading − commission% × sale price */
+     seller net per tonne = sale price + disposal avoided − transport (distance × rate + loading) − sorting − processing
+                            − market fee (− commission% × sale price, legacy, 0 by default in the calculator) */
   function netPerT(p) {
     const c = (p.commission != null ? p.commission : A.platform_commission_pct) / 100;
-    return p.disposal + p.price - p.km * p.rate - p.loading - c * p.price - (p.fee || 0);
+    return p.disposal + p.price - p.km * p.rate - p.loading - (p.sorting || 0) - (p.processing || 0) - c * p.price - (p.fee || 0);
   }
 
   /* ---------- matching ---------- */
