@@ -6,6 +6,7 @@
   const A = TD.assumptions;
   const S = window.SCREENS;
   const demoTag = window.TDdemoTag;
+  const mcode = (x) => TDX.siteCode(x);
   const { DEF_PARTICLE, DEF_MOIST } = window.TDdef;
   const tierHTML = (n) => `<span class="tier" aria-label="tier ${n}/3">${"●".repeat(n)}<span class="off">${"●".repeat(3 - n)}</span></span>`;
   const tierName = (n) => [L("منخفضة", "Low"), L("متوسطة", "Medium"), L("عالية", "High")][n - 1];
@@ -33,12 +34,12 @@
       const srcs = T.sources().filter((s) => s.wastes.some((w) => w.material === mat));
       const src = srcs[0] || T.site("S1");
       const c = T.candidates(src, { material: mat, tonnes_month: +p.qty || 100, caco3_pct: +p.caco3 }).slice(0, 3);
-      return { mat, html: c.length ? L("أقرب المشترين المناسبين (من البيانات التجريبية):", "Best-fit nearby buyers (demo data):") + li(c.map((x) => `<li><a href="#/company/${x.buyer.id}">${esc(T.siteName(x.buyer))}</a> — ${nf(x.km)} ${L("كم", "km")}، ${L("حتى", "up to")} ${nf(x.need.tonnes_month)} ${L("طن/شهر", "t/mo")}</li>`)) + `<a href="#/match">${L("افتح خريطة المطابقة ←", "Open matching map →")}</a>` : L("لا يوجد مشترٍ في البيانات الحالية — هذه فرصة استثمارية.", "No buyer in current data — an investment opportunity.") };
+      return { mat, html: c.length ? L("أقرب المشترين المناسبين (بيانات تجريبية، برموز الأعضاء):", "Best-fit nearby buyers (demo data, member codes):") + li(c.map((x) => `<li><a href="#/company/${x.buyer.id}"><span dir="ltr">${mcode(x.buyer)}</span> ${esc(window.TDtype(x.buyer.type))}</a> — ${nf(x.km)} ${L("كم", "km")}، ${L("حتى", "up to")} ${nf(x.need.tonnes_month)} ${L("طن/شهر", "t/mo")}</li>`)) + `<a href="#/map">${L("افتح خريطة العرض والطلب ←", "Open supply & demand map →")}</a> · <a href="#/trade">${L("أدخل أمر بيع", "Place a sell order")}</a>` : L("لا يوجد مشترٍ في البيانات الحالية — هذه فرصة استثمارية.", "No buyer in current data — an investment opportunity.") };
     }
     if (/بحث|علمي|مثبت|مرجع|دليل|research|proof|reference/i.test(q))
       return { mat, html: L("مراجع ومستوى الجاهزية:", "References & readiness:") + li(res.slice(0, 3).map((r) => `<li><b>${esc(L(r.pr.ar, r.pr.en))}</b> — ${esc(L(r.pr.trl, r.pr.trlEn))}<br><span class="xs muted">${esc(r.pr.ref)}</span></li>`)) };
     if (/نقل|بيان|بيئة|ترخيص|قانون|manifest|transport|legal|be'ah/i.test(q))
-      return { mat, html: L("النقل النظامي للمخلّف الصناعي:", "Compliant transport of industrial waste:") + li([L("<li>تسجيل المنشأة في الأنظمة الإلكترونية لبيئة (ضمن برنامج مدائن × بيئة).</li>", "<li>Register the facility in be'ah's e-systems (Madayn × be'ah programme).</li>"), L("<li>إصدار بيان نقل قبل خروج الشحنة — المنصّة تجهّز بياناته ولا تحلّ محلّه.</li>", "<li>Issue a manifest before the load leaves — the platform pre-fills it, never replaces it.</li>"), L("<li>تأكيد الاستلام لدى المشتري وإغلاق البيان، مع قابلية التفتيش المشترك.</li>", "<li>Buyer confirms receipt and the manifest is closed; open to joint inspection.</li>")]) };
+      return { mat, html: L("النقل النظامي للمخلّف الصناعي:", "Compliant transport of industrial waste:") + li([L("<li>تسجيل المنشأة في الأنظمة الإلكترونية لبيئة (ضمن برنامج مدائن × بيئة).</li>", "<li>Register the facility in be'ah's e-systems (Madayn × be'ah programme).</li>"), L("<li>إصدار بيان نقل قبل خروج الشحنة — البورصة تجهّز بياناته ولا تحلّ محلّه — لا شحنة بدون مانيفست.</li>", "<li>Issue a manifest before the load leaves — the exchange pre-fills it, never replaces it — no load without a manifest.</li>"), L("<li>تأكيد الاستلام لدى المشتري وإغلاق البيان، مع قابلية التفتيش المشترك.</li>", "<li>Buyer confirms receipt and the manifest is closed; open to joint inspection.</li>")]) };
     return { mat, html: L(`أفضل استخدامات «${esc(name)}» بحسب خصائصك:`, `Best uses for “${esc(name)}” given your properties:`) + li(res.slice(0, 3).map((r, i) => `<li><b>${i + 1}. ${esc(L(r.pr.ar, r.pr.en))}</b> (${r.score}/100) — ${L("قيمة", "value")} ${tierName(r.pr.tier)}، ${esc(L(r.pr.trl, r.pr.trlEn))}</li>`)) + L("اسألني عن التكلفة أو المواصفات أو المشترين.", "Ask me about cost, specs or buyers.") };
   }
 
@@ -70,7 +71,7 @@
         $("#acount").textContent = L(`${res.length} مسارات`, `${res.length} pathways`);
         $("#ares").innerHTML = res.length ? res.map((r, i) => `<div class="pcard2" style="animation-delay:${i * 60}ms"><div class="top">${ring(r.score, r.score >= 70 ? "#2F7D5B" : r.score >= 45 ? "#B8742A" : "#8A929A")}<div style="flex:1"><h4>${esc(L(r.pr.ar, r.pr.en))}</h4><div class="row mt1" style="gap:6px"><span class="badge">${L("القيمة", "Value")} ${tierHTML(r.pr.tier)}</span><span class="badge ${r.pr.trlN >= 7 ? "gr" : "cu"}">${esc(L(r.pr.trl, r.pr.trlEn))}</span></div></div></div>
           <dl><dt>${L("المعدّات", "Equipment")}</dt><dd>${esc(r.pr.equip)}</dd><dt>${L("رأس المال", "CAPEX")}</dt><dd>${capex(r.pr.capex)} <span class="xs muted">(${L("تقدير", "estimate")})</span></dd><dt>${L("المواصفة", "Spec")}</dt><dd>${esc(r.pr.spec)}</dd>
-          <dt>${L("مشترٍ مثال", "Example buyer")}</dt><dd>${r.pr.buyers.map((b) => `<a href="#/company/${b}">${esc(T.siteName(T.site(b)))}</a>`).join("، ")}</dd>
+          <dt>${L("مشترٍ مثال", "Example buyer")}</dt><dd>${r.pr.buyers.map((b) => `<a href="#/company/${b}" dir="ltr">${mcode(T.site(b))}</a>`).join("، ")}</dd>
           ${r.why.length ? `<dt>${L("لماذا", "Why")}</dt><dd style="color:var(--green)">${esc(r.why.join(" · "))}</dd>` : ""}${r.gaps.length ? `<dt>${L("فجوات", "Gaps")}</dt><dd style="color:var(--red)">${esc(r.gaps.join(" · "))}</dd>` : ""}
           <dt>${L("مرجع", "Reference")}</dt><dd class="small muted">${esc(r.pr.ref)}</dd></dl></div>`).join("") : `<div class="empty">${L("لا مسارات معروفة لهذه المادة.", "No known pathways.")}</div>`;
       };
@@ -119,15 +120,15 @@
       const mats = [...new Set(T.sources().flatMap((s) => s.wastes.map((w) => w.material)))];
       const srcIds = [...new Set(T.sources().map((s) => s.id))];
       const byMat = (m) => t.flows.filter((f) => f.mat === m).reduce((a, f) => a + f.t, 0) + t.unmatched.filter((u) => u.mat === m).reduce((a, u) => a + u.t, 0);
-      const col0 = srcIds.map((id) => { const s = T.site(id); return { id: "s" + id, label: T.siteName(s).replace(/\s*\((افتراضي|fictional)[^)]*\)/, ""), value: s.wastes.reduce((a, w) => a + w.tonnes_month, 0), color: s.user ? "#2F6F8F" : "#B8742A" }; });
+      const col0 = srcIds.map((id) => { const s = T.site(id); return { id: "s" + id, label: s.user ? L("منشأتك", "Your site") : mcode(s), value: s.wastes.reduce((a, w) => a + w.tonnes_month, 0), color: s.user ? "#2F6F8F" : "#B8742A" }; });
       const col1 = mats.map((m) => ({ id: "m" + m, label: T.matName(m).replace(/\s*\(.*\)/, ""), value: byMat(m), color: TD.matMeta[m].color }));
       const mIdx = (m) => mats.indexOf(m);
       const buyerIds = [...new Set(t.flows.map((f) => f.b.id))].sort((a, b) => { const av = (id) => { const fs = t.flows.filter((f) => f.b.id === id); return fs.reduce((x, f) => x + mIdx(f.mat) * f.t, 0) / fs.reduce((x, f) => x + f.t, 0); }; return av(a) - av(b); });
-      const col2 = buyerIds.map((id) => ({ id: "b" + id, label: T.siteName(T.site(id)).replace(/\s*\((افتراضي|افتراضية|fictional)\)/, ""), value: t.flows.filter((f) => f.b.id === id).reduce((a, f) => a + f.t, 0), color: "#2F7D5B" }));
+      const col2 = buyerIds.map((id) => ({ id: "b" + id, label: mcode(T.site(id)), value: t.flows.filter((f) => f.b.id === id).reduce((a, f) => a + f.t, 0), color: "#2F7D5B" }));
       col2.push({ id: "bNONE", label: L("بلا مشترٍ (مكب) ← فرصة", "No buyer (dump) → opportunity"), value: t.unmatched.reduce((a, u) => a + u.t, 0), color: "#A4473A" });
       const links = [];
-      T.sources().forEach((s) => s.wastes.forEach((w) => links.push({ from: "s" + s.id, to: "m" + w.material, value: w.tonnes_month, color: TD.matMeta[w.material].color, title: `${T.siteName(s)} → ${T.matName(w.material)}: ${nf(w.tonnes_month)} t` })));
-      t.flows.forEach((f) => links.push({ from: "m" + f.mat, to: "b" + f.b.id, value: f.t, color: TD.matMeta[f.mat].color, title: `${T.matName(f.mat)} → ${T.siteName(f.b)}: ${nf(f.t)} t` }));
+      T.sources().forEach((s) => s.wastes.forEach((w) => links.push({ from: "s" + s.id, to: "m" + w.material, value: w.tonnes_month, color: TD.matMeta[w.material].color, title: `${mcode(s)} → ${T.matName(w.material)}: ${nf(w.tonnes_month)} t` })));
+      t.flows.forEach((f) => links.push({ from: "m" + f.mat, to: "b" + f.b.id, value: f.t, color: TD.matMeta[f.mat].color, title: `${T.matName(f.mat)} → ${mcode(f.b)}: ${nf(f.t)} t` }));
       t.unmatched.forEach((u) => links.push({ from: "m" + u.mat, to: "bNONE", value: u.t, color: "#A4473A", title: `${T.matName(u.mat)}: ${nf(u.t)} t` }));
       // merge duplicate material links into same node pairs
       const merged = {}; links.forEach((l) => { const k = l.from + ">" + l.to; if (merged[k]) merged[k].value += l.value; else merged[k] = Object.assign({}, l); });
@@ -138,30 +139,30 @@
       const opps = opportunities(t);
       const k = (cls, l, v, u, d) => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}<small>${u || ""}</small></div>${d ? `<div class="d">${d}</div>` : ""}</div>`;
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("لوحة المدينة الصناعية", "Industrial-city dashboard")}</span><h1>${L("تدفّقات المخلّفات في المضيبي ومحيطها", "Waste flows in and around Al Mudhaibi")}</h1><p>${L("لوحة مصمَّمة لتخدم إدارة مدينة صناعية مثل مدائن: أين تذهب المخلّفات، وما الذي يبقى بلا مشترٍ، وأيّ مصانع يجب جذبها.", "Designed to serve an industrial-city operator such as Madayn: where waste goes, what stays unsold, and which factories to attract.")}</p></div><div class="row">${demoTag()}</div></div>
+        <div class="page-head"><div><span class="eyebrow">${L("لوحة الجهة المشغلة للمدينة الصناعية", "Industrial-city operator dashboard")}</span><h1>${L("ما يتداوله أعضاء البورصة في المضيبي ومحيطها", "What exchange members trade in and around Al Mudhaibi")}</h1><p>${L("لوحة للجهة المشغلة لمدينة صناعية (مثل مدائن): الأطنان المتداولة عبر البورصة، وما يبقى بلا مشترٍ، والامتثال لبيان النقل، وأيّ مصانع يجب جذبها. المنشآت معروضة برموز الأعضاء.", "A dashboard for an industrial-city operator (such as Madayn): tonnes traded through the exchange, what remains unsold, manifest compliance, and which factories to attract. Sites are shown by member code.")}</p></div><div class="row">${demoTag()}</div></div>
         <div class="kpis">
           ${k("dark", L("إجمالي المخلّفات", "Total waste"), nf(t.waste), L(" طن/شهر", " t/mo"), L(T.sources().length + " مصادر", T.sources().length + " sources"))}
           ${k("pos", L("مطابَق ومحوَّل", "Matched & diverted"), nf(t.diverted), L(" طن/شهر", " t/mo"), nf(t.rate * 100) + "% " + L("من الإجمالي", "of total"))}
-          ${k("cu", L("قيمة المبادلات", "Traded value"), nf(t.value), L(" ر.ع/شهر", " OMR/mo"), L("عمولة المنصّة ", "Platform take ") + nf(t.commission) + L(" ر.ع", " OMR"))}
+          ${k("cu", L("قيمة المبادلات", "Traded value"), nf(t.value), L(" ر.ع/شهر", " OMR/mo"), L("رسوم البورصة ", "Exchange fees ") + nf(t.commission) + L(" ر.ع", " OMR"))}
           ${k("", L("CO₂ متجنَّب", "CO₂ avoided"), nf(t.co2), L(" طن/شهر", " t/mo"), L("تقدير", "estimate"))}
           ${k("", L("صافي فائدة البائعين", "Sellers' net benefit"), nf(t.sellerNet), L(" ر.ع/شهر", " OMR/mo"))}
           ${k("", L("وفورات إجمالية", "Total savings"), nf(t.saved), L(" ر.ع/شهر", " OMR/mo"), L("تخلّص متجنَّب + فرق المادة البكر", "avoided disposal + virgin gap"))}
-          ${k("", L("منشآت مسجّلة", "Registered companies"), nf(t.companies), "", L("مصادر ومشترون", "sources & buyers"))}
+          ${k("", L("أعضاء نشطون", "Active members"), nf(t.companies), "", L("بائعون ومشترون", "sellers & buyers"))}
           ${k(comp >= 0.8 ? "pos" : "cu", L("الامتثال لبيان النقل", "Manifest compliance"), nf(comp * 100), "%", L("محاكاة", "simulated"))}
         </div>
-        <div class="card mt2"><div class="card-head"><div><h3>${L("مخطط التدفّق: المصادر ← المواد ← المشترون", "Flow: sources → materials → buyers")}</h3><p class="sub">${L("طن/شهر · الشريط الأحمر = ما يذهب للمكب اليوم", "t/month · red = goes to dump today")}</p></div></div>
+        <div class="card mt2"><div class="card-head"><div><h3>${L("مخطط التدفّق: الأعضاء البائعون ← المواد ← الأعضاء المشترون", "Flow: seller members → materials → buyer members")}</h3><p class="sub">${L("طن/شهر · الشريط الأحمر = ما يذهب للمكب اليوم", "t/month · red = goes to dump today")}</p></div></div>
           <div style="overflow-x:auto"><div style="min-width:860px">${T.sankey({ w: 1140, h: 520, rtl: !T.isEn(), columns: [col0, col1, col2], links: Object.values(merged), label: "sankey" })}</div></div></div>
         <div class="grid g2 mt2">
           <div class="card"><div class="card-head"><div><h3>${L("المخلّفات حسب الولاية", "Waste by wilayat")}</h3><p class="sub">${L("طن/شهر", "t/month")}</p></div></div>${T.barChart({ w: innerWidth < 640 ? 400 : 560, items: Object.entries(byWil).sort((a, b) => b[1] - a[1]).map(([w, v]) => ({ label: T.wilName(w), value: v, color: "#B8742A" })), labelW: 110 })}</div>
-          <div class="card"><div class="card-head"><div><h3>${L("المحوَّل شهرياً — 2026", "Diverted per month — 2026")}</h3><p class="sub">${L("محاكاة تجريبية لنموّ المنصّة", "Simulated platform ramp-up (demo)")}</p></div></div>${T.lineChart({ w: innerWidth < 640 ? 400 : 560, h: 240, series: [{ name: "t", color: "#2F7D5B", pts: trend, area: true, dots: true, width: 2.5 }], xTicks: [0, 2, 4, 6, 8, 10], xLabels: [0, 2, 4, 6, 8, 10].map((i) => months[i]), yTitle: L("طن", "t"), label: "trend" })}</div>
+          <div class="card"><div class="card-head"><div><h3>${L("المحوَّل شهرياً — 2026", "Diverted per month — 2026")}</h3><p class="sub">${L("محاكاة تجريبية لنموّ التداول في البورصة", "Simulated exchange ramp-up (demo)")}</p></div></div>${T.lineChart({ w: innerWidth < 640 ? 400 : 560, h: 240, series: [{ name: "t", color: "#2F7D5B", pts: trend, area: true, dots: true, width: 2.5 }], xTicks: [0, 2, 4, 6, 8, 10], xLabels: [0, 2, 4, 6, 8, 10].map((i) => months[i]), yTitle: L("طن", "t"), label: "trend" })}</div>
         </div>
         <div class="section-head mt3"><span class="eyebrow">${L("فرص الاستثمار", "Investment opportunities")}</span><h2>${L("حيث يتجاوز المعروض الطلب المحلي", "Where supply exceeds local demand")}</h2><p>${L("فجوات محسوبة من المخلّفات غير المطابَقة — مصانع مقترح جذبها إلى المدينة الصناعية. رأس المال وفترة الاسترداد تقديرات أولية.", "Gaps computed from unmatched waste — factories to attract into the industrial city. CAPEX and payback are rough estimates.")}</p></div>
         <div class="grid g2">${opps.map((o) => `<div class="opp"><div class="row between"><h4>${esc(L(o.ar, o.en))}</h4><span class="badge cu">${L("تقدير", "Estimate")}</span></div><p class="small muted mb0">${esc(o.why)}</p>
           <div class="kv"><div><small>${L("المعروض المتاح", "Available supply")}</small><b>${nf(o.t)}</b> <small>${L("طن/شهر", "t/mo")}</small></div><div><small>${L("رأس المال التقديري", "Indicative CAPEX")}</small><b>${capex(o.capex)}</b></div><div><small>${L("الاسترداد", "Payback")}</small><b>${o.payback < 1 ? "< 1" : nf(o.payback, 1)}</b> <small>${L("سنة", "yrs")}</small></div></div>
           <p class="xs muted mt1 mb0">${L("هامش افتراضي", "Assumed margin")} ${nf(o.margin, 1)} ${L("ر.ع/طن", "OMR/t")}</p></div>`).join("")}</div>
         <div class="card mt3"><div class="card-head"><div><h3>${L("متتبّع الامتثال لبيان النقل", "Manifest compliance tracker")}</h3><p class="sub">${L("محاكاة — يتكامل مع منظومة بيئة للبيانات، ولا يحلّ محلّها", "Simulated — integrates with be'ah's manifest system, never replaces it")}</p></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>${L("مكتمل", "Done")}</span><span><i class="dot" style="background:var(--copper)"></i>${L("جارٍ", "In progress")}</span></div></div>
-          <div class="tbl-wrap"><table class="tbl wrapcells"><thead><tr><th>${L("رقم البيان", "Manifest")}</th><th>${L("المصدر", "Source")}</th><th>${L("المشتري", "Buyer")}</th><th>${L("المادة", "Material")}</th><th class="n">${L("طن/شهر", "t/mo")}</th><th>${L("مسجَّل في بيئة", "be'ah registered")}</th><th>${L("بيان صادر", "Manifest issued")}</th><th>${L("مُسلَّم", "Delivered")}</th></tr></thead><tbody>
-          ${manifests.map((m) => `<tr><td class="tnum">${m.no}</td><td><a href="#/company/${m.f.s.id}">${esc(T.siteName(m.f.s))}</a></td><td><a href="#/company/${m.f.b.id}">${esc(T.siteName(m.f.b))}</a></td><td>${esc(T.matName(m.f.mat))}</td><td class="n">${nf(m.f.t)}</td>${[1, 2, 3].map((s) => `<td>${m.st >= s ? `<span class="badge gr">${icon("check")} ${L("نعم", "Yes")}</span>` : m.st + 1 === s ? `<span class="badge cu">${L("جارٍ", "Pending")}</span>` : `<span class="badge">—</span>`}</td>`).join("")}</tr>`).join("")}
+          <div class="tbl-wrap"><table class="tbl wrapcells"><thead><tr><th>${L("رقم البيان", "Manifest")}</th><th>${L("البائع", "Seller")}</th><th>${L("المشتري", "Buyer")}</th><th>${L("المادة", "Material")}</th><th class="n">${L("طن/شهر", "t/mo")}</th><th>${L("مسجَّل في بيئة", "be'ah registered")}</th><th>${L("بيان صادر", "Manifest issued")}</th><th>${L("مُسلَّم", "Delivered")}</th></tr></thead><tbody>
+          ${manifests.map((m) => `<tr><td class="tnum">${m.no}</td><td><a href="#/company/${m.f.s.id}" dir="ltr">${mcode(m.f.s)}</a></td><td><a href="#/company/${m.f.b.id}" dir="ltr">${mcode(m.f.b)}</a></td><td>${esc(T.matName(m.f.mat))}</td><td class="n">${nf(m.f.t)}</td>${[1, 2, 3].map((s) => `<td>${m.st >= s ? `<span class="badge gr">${icon("check")} ${L("نعم", "Yes")}</span>` : m.st + 1 === s ? `<span class="badge cu">${L("جارٍ", "Pending")}</span>` : `<span class="badge">—</span>`}</td>`).join("")}</tr>`).join("")}
           </tbody></table></div></div>
       </div></div>`;
     }
@@ -170,40 +171,47 @@
 
   /* ================= INVESTORS ================= */
   const INV = [
-    ["src0", "مصادر نشطة — السنة 1", "Active sources — Y1", 12, 1], ["buy0", "مشترون نشطون — السنة 1", "Active buyers — Y1", 20, 1], ["growth", "نمو المنشآت سنوياً %", "Annual growth of sites %", 70, 1],
-    ["tps", "طن متداول/مصدر/شهر", "Traded t / source / month", 350, 10], ["price", "متوسط السعر ر.ع/طن", "Avg price OMR/t", 4.5, 0.1], ["take", "نسبة العمولة %", "Take rate %", 6, 0.5],
-    ["pro", "نسبة المشتركين Pro %", "Pro subscribers %", 40, 5], ["ent", "نسبة Enterprise %", "Enterprise %", 10, 5], ["labs", "اختبارات/مصدر/سنة", "Lab tests / source / yr", 4, 1],
-    ["city0", "لوحات مدن — السنة 1", "City dashboards — Y1", 1, 1], ["opex0", "مصاريف تشغيل السنة 1 (ر.ع)", "Opex Y1 (OMR)", 90000, 5000], ["opexg", "نمو المصاريف %", "Opex growth %", 35, 5]
+    ["src0", "أعضاء بائعون — السنة 1", "Seller members — Y1", 12, 1], ["buy0", "أعضاء مشترون — السنة 1", "Buyer members — Y1", 20, 1], ["growth", "نمو الأعضاء سنوياً %", "Member growth %/yr", 60, 1],
+    ["tps", "طن متداول/بائع/شهر", "Traded t / seller / month", 350, 10], ["minFee", "رسم المعادن اللافلزية ر.ع/طن/طرف", "Mineral fee OMR/t/side", 0.18, 0.01], ["metShare", "حصة المعادن والبلدائن من الأطنان %", "Metals & plastics share of tonnes %", 3, 0.5],
+    ["metPrice", "متوسط سعر المعادن/البلدائن ر.ع/طن", "Avg metal/plastic price OMR/t", 100, 5], ["metFee", "رسم المعادن/البلدائن %/طرف", "Metal/plastic fee %/side", 0.85, 0.05], ["pro", "نسبة العضوية المهنية %", "Professional tier %", 30, 5],
+    ["corp", "نسبة العضوية المؤسسية %", "Corporate tier %", 5, 1], ["auc", "مزادات/سنة — السنة 1", "Auctions/yr — Y1", 4, 1], ["city0", "لوحات جهات مشغلة — السنة 1", "Operator dashboards — Y1", 1, 1],
+    ["opex0", "مصاريف تشغيل السنة 1 (ر.ع)", "Opex Y1 (OMR)", 110000, 5000], ["opexg", "نمو المصاريف %", "Opex growth %", 30, 5]
   ];
+  const TIER = { basic: 120, pro: 600, corp: 2400 };
   function project(a) {
     const rows = [];
     const cities = [a.city0, a.city0 + 1, a.city0 + 2, a.city0 + 4, a.city0 + 6];
+    let prevSrc = 0;
     for (let y = 0; y < 5; y++) {
       const g = Math.pow(1 + a.growth / 100, y);
-      const src = Math.round(a.src0 * g), buy = Math.round(a.buy0 * g), sites = src + buy;
-      const tonnes = src * a.tps * 12;
-      const commission = tonnes * a.price * a.take / 100;
-      const subs = sites * (a.pro / 100 * TD.assumptions.subscription_omr_per_month.pro + a.ent / 100 * TD.assumptions.subscription_omr_per_month.enterprise) * 12;
-      const labs = src * a.labs * TD.assumptions.lab_test_fee_omr;
+      const src = Math.round(a.src0 * g), buy = Math.round(a.buy0 * g), members = src + buy;
+      const tonnes = src * a.tps * 12, metT = tonnes * a.metShare / 100, minT = tonnes - metT;
+      const disc = (a.pro / 100) * 0.15 + (a.corp / 100) * 0.30;
+      const feesMin = minT * a.minFee * 2 * (1 - disc);
+      const feesMet = metT * a.metPrice * (a.metFee / 100) * 2 * (1 - disc);
+      const memb = members * ((1 - a.pro / 100 - a.corp / 100) * TIER.basic + (a.pro / 100) * TIER.pro + (a.corp / 100) * TIER.corp);
+      const listing = Math.max(0, src - prevSrc) * 50 + src * 4 * 10;
+      const aucN = Math.round(a.auc * Math.pow(1.5, y)), auctions = aucN * 3000 * 2.5 * 0.01;
       const city = cities[y] * TD.assumptions.industrial_city_dashboard_omr_per_year;
-      const rev = commission + subs + labs + city;
+      const rev = feesMin + feesMet + memb + listing + auctions + city;
       const opex = a.opex0 * Math.pow(1 + a.opexg / 100, y);
-      rows.push({ y: y + 1, src, buy, tonnes, commission, subs, labs, city, cities: cities[y], rev, opex, ebitda: rev - opex });
+      rows.push({ y: y + 1, src, buy, tonnes, feesMin, feesMet, memb, listing, auctions, city, cities: cities[y], rev, opex, ebitda: rev - opex });
+      prevSrc = src;
     }
     return rows;
   }
   S.invest = {
     html() {
       const ass = store.get("td_inv", null);
-      const fund = [[L("المنتج والهندسة", "Product & engineering"), 40, "#B8742A"], [L("التشغيل الميداني وضمّ المنشآت", "Field ops & onboarding"), 25, "#1E2227"], [L("شراكات المختبرات والاختبار", "Lab partnerships & testing"), 15, "#2F7D5B"], [L("التكامل والامتثال (بيان النقل)", "Integration & compliance (manifest)"), 10, "#2F6F8F"], [L("احتياطي", "Reserve"), 10, "#8A929A"]];
+      const fund = [[L("محرّك التداول والمقاصة", "Trading & clearing engine"), 35, "#B8742A"], [L("ضمّ الأعضاء والتشغيل الميداني", "Member onboarding & field ops"), 25, "#1E2227"], [L("المختبرات وشهادات الجودة", "Labs & quality certificates"), 15, "#2F7D5B"], [L("التنظيم والامتثال والضمان البنكي", "Regulation, compliance & escrow"), 15, "#2F6F8F"], [L("احتياطي", "Reserve"), 10, "#8A929A"]];
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("للمستثمرين", "Investors")}</span><h1>${L("نموذج عمل بثلاث روافع دخل", "A business model with three revenue levers")}</h1><p>${L("عمولة على الصفقات، اشتراكات للمنشآت، وخدمات بيانات للمدن الصناعية. كل التوقعات أدناه محسوبة من افتراضات قابلة للتعديل.", "Transaction commission, company subscriptions and data services for industrial cities. All projections below compute from editable assumptions.")}</p></div><div class="row">${demoTag()}<span class="badge">${L("توقعات افتراضية", "Hypothetical projections")}</span></div></div>
+        <div class="page-head"><div><span class="eyebrow">${L("للمستثمرين", "Investors")}</span><h1>${L("نموذج عمل البورصة: رسوم على كل طن يُتداول", "The exchange model: a fee on every tonne traded")}</h1><p>${L("دخل البورصة من رسوم التداول (ر.ع/طن للمعادن اللافلزية، ونسبة للمعادن والبلدائن)، والعضويات السنوية، ورسوم الإدراج والمزادات، وخدمات البيانات للجهات المشغلة للمدن الصناعية. كل التوقعات محسوبة من افتراضات قابلة للتعديل.", "Revenue comes from trading fees (OMR/t on industrial minerals, a % on metals and plastics), annual memberships, listing and auction fees, and data services for industrial-city operators. All projections compute from editable assumptions.")}</p></div><div class="row">${demoTag()}<span class="badge">${L("توقعات افتراضية", "Hypothetical projections")}</span></div></div>
         <section class="dark-sec">
           <div class="price-cards">
-            <div class="price"><span class="small muted">${L("عمولة الصفقة", "Deal commission")}</span><b>${A.platform_commission_pct}%</b><p>${L("من قيمة البيع، تُخصم عند إتمام التسليم.", "Of sale value, charged on delivery.")}</p></div>
-            <div class="price"><span class="small muted">${L("الاشتراكات", "Subscriptions")}</span><b>0 / 25 / 120 <small>${L("ر.ع/شهر", "OMR/mo")}</small></b><p>${L("أساسي مجاني · Pro للتحليلات والأولوية · Enterprise لتعدد المواقع.", "Basic free · Pro analytics & priority · Enterprise multi-site.")}</p></div>
-            <div class="price"><span class="small muted">${L("اختبار مختبري", "Lab test")}</span><b>${A.lab_test_fee_omr} <small>${L("ر.ع/اختبار", "OMR/test")}</small></b><p>${L("عبر مختبرات شريكة لإصدار جواز المخلّف.", "Via partner labs to issue the waste passport.")}</p></div>
-            <div class="price"><span class="small muted">${L("لوحة المدينة الصناعية", "Industrial-city dashboard")}</span><b>${nf(A.industrial_city_dashboard_omr_per_year)} <small>${L("ر.ع/سنة", "OMR/yr")}</small></b><p>${L("لكل مدينة صناعية: تدفّقات، فرص استثمار، امتثال.", "Per industrial city: flows, opportunities, compliance.")}</p></div>
+            <div class="price"><span class="small muted">${L("رسوم تداول المعادن اللافلزية", "Mineral trading fee")}</span><b><span dir="ltr">0.05–0.30</span> <small>${L("ر.ع/طن/طرف", "OMR/t/side")}</small></b><p>${L("رسم ثابت لكل طن بدل النسبة: واضح للمصنع ومناسب للمواد منخفضة القيمة.", "A fixed fee per tonne instead of a %: clear for plants, fit for low-value materials.")}</p></div>
+            <div class="price"><span class="small muted">${L("المعادن والبلدائن", "Metals & plastics")}</span><b><span dir="ltr">0.75–1.0%</span> <small>${L("لكل طرف", "per side")}</small></b><p>${L("نسبة من القيمة لأن سعر الطن أعلى بكثير.", "A % of value since price per tonne is much higher.")}</p></div>
+            <div class="price"><span class="small muted">${L("العضوية السنوية", "Annual membership")}</span><b><span dir="ltr">120 / 600 / 2,400</span> <small>${L("ر.ع", "OMR")}</small></b><p>${L("أساسي · مهني (خصم 15%) · مؤسسي (خصم 30%).", "Basic · Professional (15% off) · Corporate (30% off).")}</p></div>
+            <div class="price"><span class="small muted">${L("لوحة الجهة المشغلة", "Operator dashboard")}</span><b>${nf(A.industrial_city_dashboard_omr_per_year)} <small>${L("ر.ع/سنة", "OMR/yr")}</small></b><p>${L("لكل مدينة صناعية: تدفّقات، امتثال، وفرص استثمار.", "Per industrial city: flows, compliance, investment gaps.")}</p></div>
           </div>
         </section>
         <div class="split mt3">
@@ -221,12 +229,12 @@
         </div>
         <div class="section-head mt3"><span class="eyebrow">${L("من يستفيد وكيف", "Who benefits, how")}</span><h2>${L("ثلاث شخصيات، ثلاث قيم", "Three personas, three values")}</h2></div>
         <div class="grid g3">
-          <div class="persona"><div class="av" style="background:#B8742A">${icon("quarry")}</div><h3>${L("مالك محجر", "Quarry owner")}</h3><p class="small muted">${L("مثال: محاجر الصخرة البيضاء (افتراضية)", "e.g. White Rock Quarries (fictional)")}</p><ul><li>${L("يتحوّل المخلّف من كلفة تخلّص إلى إيراد", "Waste turns from disposal cost into revenue")}</li><li>${L("جواز جودة يرفع السعر ويُقنع المشتري", "A quality passport lifts price and trust")}</li><li>${L("امتثال أسهل: بيانات بيان النقل جاهزة", "Easier compliance: manifest data pre-filled")}</li></ul></div>
-          <div class="persona"><div class="av" style="background:#1E2227">${icon("factory")}</div><h3>${L("مصنع مشترٍ", "Buyer factory")}</h3><p class="small muted">${L("مثال: مصنع الواحة للدهانات (افتراضي)", "e.g. Oasis Paints (fictional)")}</p><ul><li>${L("مادة خام محلية أرخص من البكر المستورد", "Local feedstock cheaper than virgin imports")}</li><li>${L("مواصفات مقاسة قبل الشراء", "Specs measured before purchase")}</li><li>${L("إمداد ثابت من عدة مصادر قريبة", "Steady supply from several nearby sources")}</li></ul></div>
-          <div class="persona"><div class="av" style="background:#2F7D5B">${icon("coin")}</div><h3>${L("مستثمر", "Investor")}</h3><p class="small muted">${L("صناديق ومستثمرون أفراد", "Funds and angels")}</p><ul><li>${L("دخل متكرر من الاشتراكات ولوحات المدن", "Recurring revenue from subscriptions & city dashboards")}</li><li>${L("بيانات حصرية تكشف فرص مصانع جديدة", "Proprietary data revealing new factory opportunities")}</li><li>${L("قابلية التوسّع لمدن مدائن الأخرى والخليج", "Scales to other Madayn cities and the GCC")}</li></ul></div>
+          <div class="persona"><div class="av" style="background:#B8742A">${icon("quarry")}</div><h3>${L("مالك محجر", "Quarry owner")}</h3><p class="small muted">${L("عضو بائع", "Seller member")}</p><ul><li>${L("سعر معلن يومياً بدل التفاوض الفردي", "A daily public price instead of one-off haggling")}</li><li>${L("شهادة جودة ترفع الدرجة والسعر", "A quality certificate lifts grade and price")}</li><li>${L("دفع مضمون عبر حساب ضمان وتسوية T+2", "Payment secured by escrow, T+2 settlement")}</li></ul></div>
+          <div class="persona"><div class="av" style="background:#1E2227">${icon("factory")}</div><h3>${L("مصنع مشترٍ", "Buyer factory")}</h3><p class="small muted">${L("عضو مشترٍ", "Buyer member")}</p><ul><li>${L("كلفة واصلة معروفة قبل إرسال الأمر", "Landed cost known before sending the order")}</li><li>${L("عقد قياسي بدرجات وسماحات مكتوبة", "Standard contract with written grades and tolerances")}</li><li>${L("عقود توريد دوري بسعر ثابت أو مربوط بالمؤشر", "Term supply at fixed or index-linked prices")}</li></ul></div>
+          <div class="persona"><div class="av" style="background:#2F7D5B">${icon("coin")}</div><h3>${L("مستثمر", "Investor")}</h3><p class="small muted">${L("صناديق ومستثمرون أفراد", "Funds and angels")}</p><ul><li>${L("رسوم على كل طن + عضويات سنوية متكررة", "A fee on every tonne + recurring memberships")}</li><li>${L("بيانات أسعار ومؤشر لا يملكها أحد غيرنا", "Price data and an index no one else has")}</li><li>${L("قابلية التوسّع لمدن مدائن الأخرى والخليج", "Scales to other Madayn cities and the GCC")}</li></ul></div>
         </div>
         <div class="card mt3"><h3>${L("مسارات تمويل عُمانية محتملة", "Possible Omani funding routes")}</h3><p class="small muted">${L("مسارات عامة للاستكشاف — دون افتراض أي مبالغ أو موافقات:", "General routes to explore — no amounts or approvals assumed:")}</p>
-          <div class="grid g3"><div><b>${L("هيئة تنمية المؤسسات الصغيرة والمتوسطة", "SME Development Authority")}</b><p class="small muted mb0">${L("برامج ريادة لدعم وتأهيل رواد الأعمال.", "Riyada programmes supporting entrepreneurs.")}</p></div><div><b>${L("بنك التنمية العُماني", "Oman Development Bank")}</b><p class="small muted mb0">${L("تمويل المشاريع الصناعية — مناسب للمصانع التي تكشفها المنصّة.", "Project finance — relevant for factories the platform surfaces.")}</p></div><div><b>${L("صندوق عُمان المستقبل / صندوق عُمان التقني", "Oman Future Fund / Oman Technology Fund")}</b><p class="small muted mb0">${L("استثمار في الشركات التقنية الناشئة.", "Investment in tech start-ups.")}</p></div></div></div>
+          <div class="grid g3"><div><b>${L("هيئة تنمية المؤسسات الصغيرة والمتوسطة", "SME Development Authority")}</b><p class="small muted mb0">${L("برامج ريادة لدعم وتأهيل رواد الأعمال.", "Riyada programmes supporting entrepreneurs.")}</p></div><div><b>${L("بنك التنمية العُماني", "Oman Development Bank")}</b><p class="small muted mb0">${L("تمويل المشاريع الصناعية — مناسب للمصانع التي تكشفها بيانات البورصة.", "Project finance — relevant for factories the exchange's data surfaces.")}</p></div><div><b>${L("صندوق عُمان المستقبل / صندوق عُمان التقني", "Oman Future Fund / Oman Technology Fund")}</b><p class="small muted mb0">${L("استثمار في الشركات التقنية الناشئة.", "Investment in tech start-ups.")}</p></div></div></div>
       </div></div>`;
     },
     mount(root) {
@@ -237,11 +245,14 @@
         const rows = project(a);
         $("#invChart").innerHTML = T.colChart({ w: innerWidth < 640 ? 400 : 680, h: 270, series: [{ name: L("الإيرادات", "Revenue"), color: "#B8742A" }, { name: L("المصاريف", "Opex"), color: "#4A5560" }, { name: "EBITDA", color: "#2F7D5B" }], groups: rows.map((r) => ({ label: L("س", "Y") + r.y, values: [r.rev, r.opex, r.ebitda] })), fmt: (v) => (Math.abs(v) >= 1000 ? nf(v / 1000) + "k" : nf(v)), label: "projection" });
         const tr = (l, k, cls) => `<tr><td>${l}</td>${rows.map((r) => `<td class="n ${cls || ""}" ${k === "ebitda" ? `style="color:${r.ebitda >= 0 ? "var(--green)" : "var(--red)"};font-weight:700"` : ""}><span dir="ltr">${nf(r[k])}</span></td>`).join("")}</tr>`;
-        $("#invTbl").innerHTML = `<thead><tr><th>${L("ر.ع", "OMR")}</th>${rows.map((r) => `<th class="n">${L("السنة ", "Year ")}${r.y}</th>`).join("")}</tr></thead><tbody>${tr(L("مصادر نشطة", "Active sources"), "src")}${tr(L("مشترون نشطون", "Active buyers"), "buy")}${tr(L("أطنان متداولة/سنة", "Tonnes traded/yr"), "tonnes")}${tr(L("العمولة", "Commission"), "commission")}${tr(L("الاشتراكات", "Subscriptions"), "subs")}${tr(L("الاختبارات", "Lab tests"), "labs")}${tr(L("لوحات المدن", "City dashboards"), "city")}<tr><td><b>${L("إجمالي الإيرادات", "Total revenue")}</b></td>${rows.map((r) => `<td class="n"><b>${nf(r.rev)}</b></td>`).join("")}</tr>${tr(L("المصاريف", "Opex"), "opex")}${tr("EBITDA", "ebitda")}</tbody>`;
-        const perSrc = a.tps * 12 * a.price * a.take / 100 + (a.pro / 100 * 25 + a.ent / 100 * 120) * 12 + a.labs * 45;
+        $("#invTbl").innerHTML = `<thead><tr><th>${L("ر.ع", "OMR")}</th>${rows.map((r) => `<th class="n">${L("السنة ", "Year ")}${r.y}</th>`).join("")}</tr></thead><tbody>${tr(L("أعضاء بائعون", "Seller members"), "src")}${tr(L("أعضاء مشترون", "Buyer members"), "buy")}${tr(L("أطنان متداولة/سنة", "Tonnes traded/yr"), "tonnes")}${tr(L("رسوم تداول — معادن لافلزية", "Trading fees — minerals"), "feesMin")}${tr(L("رسوم تداول — معادن وبلدائن", "Trading fees — metals & plastics"), "feesMet")}${tr(L("العضويات", "Memberships"), "memb")}${tr(L("الإدراج والفحص", "Listing & lab coordination"), "listing")}${tr(L("المزادات", "Auctions"), "auctions")}${tr(L("لوحات الجهات المشغلة", "Operator dashboards"), "city")}<tr><td><b>${L("إجمالي الإيرادات", "Total revenue")}</b></td>${rows.map((r) => `<td class="n"><b>${nf(r.rev)}</b></td>`).join("")}</tr>${tr(L("المصاريف", "Opex"), "opex")}${tr("EBITDA", "ebitda")}</tbody>`;
+        const disc = (a.pro / 100) * 0.15 + (a.corp / 100) * 0.30;
+        const tY = a.tps * 12, feeMin = tY * (1 - a.metShare / 100) * a.minFee * 2 * (1 - disc), feeMet = tY * (a.metShare / 100) * a.metPrice * (a.metFee / 100) * 2 * (1 - disc);
+        const memb = 2 * ((1 - a.pro / 100 - a.corp / 100) * TIER.basic + (a.pro / 100) * TIER.pro + (a.corp / 100) * TIER.corp) * (a.buy0 / (a.src0 + a.buy0)) * ((a.src0 + a.buy0) / a.src0) / 2;
+        const perSrc = feeMin + feeMet + memb + 40;
         const cac = 400;
-        $("#unitEco").innerHTML = `<h3>${L("اقتصاديات الوحدة", "Unit economics")}</h3><p class="small muted">${L("لكل مصدر نشط سنوياً", "Per active source per year")}</p><div class="res-big">${nf(perSrc)} <small>${L("ر.ع", "OMR")}</small></div>
-          <ul class="small mt1"><li>${L("عمولة", "Commission")}: ${nf(a.tps * 12 * a.price * a.take / 100)}</li><li>${L("اشتراك (متوسط مرجّح)", "Subscription (weighted)")}: ${nf((a.pro / 100 * 25 + a.ent / 100 * 120) * 12)}</li><li>${L("اختبارات", "Lab tests")}: ${nf(a.labs * 45)}</li></ul>
+        $("#unitEco").innerHTML = `<h3>${L("اقتصاديات الوحدة", "Unit economics")}</h3><p class="small muted">${L("لكل عضو بائع نشط سنوياً (مع رسوم الطرف المشتري في صفقاته)", "Per active seller member per year (incl. buyer-side fees on its trades)")}</p><div class="res-big">${nf(perSrc)} <small>${L("ر.ع", "OMR")}</small></div>
+          <ul class="small mt1"><li>${L("رسوم المعادن اللافلزية", "Mineral fees")}: ${nf(feeMin)}</li><li>${L("رسوم المعادن والبلدائن", "Metal/plastic fees")}: ${nf(feeMet)}</li><li>${L("العضويات (حصة مرجّحة)", "Memberships (weighted share)")}: ${nf(memb)}</li><li>${L("تنسيق الفحص", "Lab coordination")}: 40</li></ul>
           <p class="small mb0">${L("كلفة الاستحواذ المفترضة", "Assumed CAC")} ${cac} ${L("ر.ع ← الاسترداد خلال", "OMR → payback in")} <b>${nf((cac / perSrc) * 12, 1)}</b> ${L("شهراً", "months")}</p>`;
       };
       f.addEventListener("input", upd);
@@ -252,13 +263,13 @@
 
   /* ================= DIRECTORY ================= */
   const mainMat = (s) => (s.role === "source" ? s.wastes.slice().sort((a, b) => b.tonnes_month - a.tonnes_month)[0].material : s.needs.slice().sort((a, b) => b.tonnes_month - a.tonnes_month)[0].material);
-  const dirCard = (s) => `<a class="dir-card" href="#/company/${s.id}"><div class="ph">${T.texture(mainMat(s), s.id, 128, 128)}</div><div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span class="badge ${s.role === "source" ? "cu" : "gr"}">${s.id.length > 3 ? "U" : s.id}</span><span class="xs muted">${esc(window.TDtype(s.type))}</span></div><h4>${esc(T.siteName(s))}</h4><div class="xs muted">${esc(T.wilName(s.wilayat))} · ${s.role === "source" ? nf(s.wastes.reduce((a, w) => a + w.tonnes_month, 0)) + L(" طن مخلّفات/شهر", " t waste/mo") : nf(s.needs.reduce((a, n) => a + n.tonnes_month, 0)) + L(" طن طلب/شهر", " t demand/mo")}</div></div></a>`;
-  S.companies = {
+  const dirCard = (s) => `<a class="dir-card" href="#/company/${s.id}"><div class="ph">${T.texture(mainMat(s), s.id, 128, 128)}</div><div style="flex:1;min-width:0"><div class="row" style="gap:6px"><span class="badge ${s.role === "source" ? "cu" : "gr"}" dir="ltr">${mcode(s)}</span><span class="xs muted">${esc(window.TDtype(s.type))}</span></div><h4>${esc(T.siteName(s))}</h4><div class="xs muted">${esc(T.wilName(s.wilayat))} · ${s.role === "source" ? nf(s.wastes.reduce((a, w) => a + w.tonnes_month, 0)) + L(" طن مخلّفات/شهر", " t waste/mo") : nf(s.needs.reduce((a, n) => a + n.tonnes_month, 0)) + L(" طن طلب/شهر", " t demand/mo")}</div></div></a>`;
+  S.members = {
     html() {
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("دليل الشركات", "Directory")}</span><h1>${L("المنشآت على المنصّة", "Companies on the platform")}</h1><p>${L("مصادر المخلّفات والمشترون في النموذج التجريبي. جميع الأسماء افتراضية.", "Waste sources and buyers in the demo model. All names are fictional.")}</p></div><div class="row">${demoTag()}</div></div>
-        <h3>${L("مصادر المخلّفات", "Waste sources")}</h3><div class="grid g3">${T.sources().map(dirCard).join("")}</div>
-        <h3 class="mt3">${L("المشترون", "Buyers")}</h3><div class="grid g3">${T.buyers().map(dirCard).join("")}</div>
+        <div class="page-head"><div><span class="eyebrow">${L("دليل الأعضاء", "Member directory")}</span><h1>${L("أعضاء البورصة (بيانات تجريبية)", "Exchange members (demo data)")}</h1><p>${L("الأعضاء البائعون والمشترون في نموذج العرض. جميع الأسماء افتراضية، وفي دفتر الأوامر يظهر كل عضو برمزه فقط (مثل S-011 أو B-022).", "Seller and buyer members in the demo model. All names are fictional; in the order book each member appears only by code (e.g. S-011 or B-022).")}</p></div><div class="row">${demoTag()}</div></div>
+        <h3>${L("أعضاء بائعون", "Seller members")}</h3><div class="grid g3">${T.sources().map(dirCard).join("")}</div>
+        <h3 class="mt3">${L("أعضاء مشترون", "Buyer members")}</h3><div class="grid g3">${T.buyers().map(dirCard).join("")}</div>
       </div></div>`;
     }
   };
@@ -266,7 +277,7 @@
   S.company = {
     html(params) {
       const s = T.site(params[0]);
-      if (!s) return `<div class="page"><div class="wrap"><div class="empty">${L("الشركة غير موجودة.", "Company not found.")} <a href="#/companies">${L("الدليل", "Directory")}</a></div></div></div>`;
+      if (!s) return `<div class="page"><div class="wrap"><div class="empty">${L("العضو غير موجود.", "Member not found.")} <a href="#/members">${L("دليل الأعضاء", "Member directory")}</a></div></div></div>`;
       const isSrc = s.role === "source";
       const items = isSrc ? s.wastes.map((w) => ({ label: T.matName(w.material), value: w.tonnes_month, color: TD.matMeta[w.material].color, m: w.material })) : s.needs.map((n) => ({ label: T.matName(n.material), value: n.tonnes_month, color: TD.matMeta[n.material].color, m: n.material }));
       const tot = items.reduce((a, i) => a + i.value, 0);
@@ -275,24 +286,24 @@
       const k = (l, v, u) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}<small>${u || ""}</small></div></div>`;
       let listingsHTML = "";
       if (isSrc) {
-        listingsHTML = (window.TDlistings() || []).filter((l) => l.site.id === s.id).map((l) => `<div class="pp-mini" style="cursor:default"><div style="width:54px;height:44px;border-radius:10px;overflow:hidden;flex-shrink:0">${T.texture(l.material, l.id, 108, 88)}</div><div style="flex:1"><b class="small">${esc(T.matName(l.material))}</b><div class="xs muted">${nf(l.qty)} ${L("طن/شهر", "t/mo")} · ${nf(l.price, 1)} ${L("ر.ع/طن", "OMR/t")}${l.passport ? " · " + L("جواز", "Passport") + " " + l.grade : ""}</div></div><a class="btn btn-ghost btn-sm" href="#/match/${l.id}">${L("المشترون", "Buyers")}</a></div>`).join("");
+        listingsHTML = (window.TDlistings() || []).filter((l) => l.site.id === s.id).map((l) => `<div class="pp-mini" style="cursor:default"><div style="width:54px;height:44px;border-radius:10px;overflow:hidden;flex-shrink:0">${T.texture(l.material, l.id, 108, 88)}</div><div style="flex:1"><b class="small">${esc(T.matName(l.material))}</b><div class="xs muted">${nf(l.qty)} ${L("طن/شهر", "t/mo")} · ${nf(l.price, 1)} ${L("ر.ع/طن", "OMR/t")}${l.passport ? " · " + L("جواز", "Passport") + " " + l.grade : ""}</div></div><a class="btn btn-ghost btn-sm" href="#/sym/${TDX.symOf(l.material) || ""}">${TDX.symOf(l.material) || ""}</a></div>`).join("");
       }
       return `<div class="page"><div class="wrap">
-        <p class="small"><a href="#/companies">${L("← دليل الشركات", "← Directory")}</a></p>
-        <div class="co-hero"><div class="info"><div class="row"><span class="badge ${isSrc ? "cu" : "gr"}">${isSrc ? L("مصدر مخلّفات", "Waste source") : L("مشترٍ", "Buyer")}</span><span class="badge">${esc(window.TDtype(s.type))}</span>${demoTag()}</div>
+        <p class="small"><a href="#/members">${L("← دليل الأعضاء", "← Member directory")}</a></p>
+        <div class="co-hero"><div class="info"><div class="row"><span class="badge ${isSrc ? "cu" : "gr"}">${isSrc ? L("عضو بائع", "Seller member") : L("عضو مشترٍ", "Buyer member")}</span><span class="badge" dir="ltr">${mcode(s)}</span><span class="badge">${esc(window.TDtype(s.type))}</span>${demoTag()}</div>
           <h1 style="font-size:clamp(26px,3vw,38px);margin:12px 0 6px">${esc(T.siteName(s))}</h1><p class="muted mb0">${esc(T.isEn() ? s.name_ar : s.name_en)} · ${esc(T.wilName(s.wilayat))} · <span dir="ltr">${nf(s.lat, 3)}°N, ${nf(s.lng, 3)}°E</span></p></div>
           <div class="ph">${T.texture(mainMat(s), s.id + "hero", 640, 400)}</div></div>
         <div class="kpis mt2">${isSrc ? k(L("الموظفون", "Employees"), s.employees ? nf(s.employees) : "—") + k(L("الإنتاج الشهري", "Monthly output"), s.monthly_output_tonnes ? nf(s.monthly_output_tonnes) : "—", L(" طن", " t")) + k(L("نسبة المخلّفات", "Waste share"), s.waste_pct != null ? nf(s.waste_pct) : "—", "%") + k(L("مخلّفات شهرية", "Monthly waste"), nf(tot), L(" طن", " t"))
-          : k(L("طلب شهري", "Monthly demand"), nf(tot), L(" طن", " t")) + k(L("مواد مطلوبة", "Materials needed"), s.needs.length) + k(L("مورَّد عبر المنصّة", "Supplied via platform"), nf(myFlows.reduce((a, f) => a + f.t, 0)), L(" طن", " t")) + k(L("وفر مقابل البكر", "Saving vs virgin"), nf(myFlows.reduce((a, f) => a + f.buyerSave, 0)), L(" ر.ع/شهر", " OMR/mo"))}</div>
+          : k(L("طلب شهري", "Monthly demand"), nf(tot), L(" طن", " t")) + k(L("مواد مطلوبة", "Materials needed"), s.needs.length) + k(L("مورَّد عبر البورصة", "Supplied via exchange"), nf(myFlows.reduce((a, f) => a + f.t, 0)), L(" طن", " t")) + k(L("وفر مقابل البكر", "Saving vs virgin"), nf(myFlows.reduce((a, f) => a + f.buyerSave, 0)), L(" ر.ع/شهر", " OMR/mo"))}</div>
         <div class="grid g2 mt2">
           <div class="card"><h3>${isSrc ? L("تركيب المخلّفات", "Waste composition") : L("تركيب الطلب", "Demand composition")}</h3><div class="row" style="gap:22px;flex-wrap:wrap">${T.donut({ items, size: 200, center: nf(tot), centerLabel: L("طن/شهر", "t/month") })}<div class="legend" style="flex-direction:column;gap:8px;flex:1;min-width:180px">${items.map((i) => `<span><i class="dot" style="background:${i.color}"></i>${esc(i.label)} — <b>${nf(i.value)}</b> (${nf((i.value / tot) * 100)}%)</span>`).join("")}</div></div>
             ${!isSrc ? `<div class="mt2">${s.needs.map((n) => `<div class="small">• ${esc(T.matName(n.material))}: ${L("حتى", "up to")} ${nf(n.max_price_omr_t, 1)} ${L("ر.ع/طن", "OMR/t")}${n.spec ? " — " + esc(n.spec) : ""}${n.use ? " — " + esc(n.use) : ""}</div>`).join("")}</div>` : ""}</div>
-          <div class="card"><h3>${isSrc ? L("الإعلانات المفتوحة", "Open listings") : L("المورِّدون المطابَقون", "Matched suppliers")}</h3>
-            ${isSrc ? `<div class="pp-list">${listingsHTML}</div>` : myFlows.length ? myFlows.map((f) => `<div class="pp-mini" style="cursor:default"><span class="badge cu">${f.s.id}</span><div style="flex:1"><a href="#/company/${f.s.id}"><b class="small">${esc(T.siteName(f.s))}</b></a><div class="xs muted">${esc(T.matName(f.mat))} · ${nf(f.t)} ${L("طن/شهر", "t/mo")} · ${nf(f.km)} ${L("كم", "km")}</div></div></div>`).join("") : `<p class="muted small">${L("لا مطابقات اقتصادية حالياً (المسافة أو المواصفة).", "No economic matches currently (distance or spec).")}</p>`}</div>
+          <div class="card"><h3>${isSrc ? L("المواد المدرجة", "Listed materials") : L("المورِّدون المطابَقون", "Matched suppliers")}</h3>
+            ${isSrc ? `<div class="pp-list">${listingsHTML}</div>` : myFlows.length ? myFlows.map((f) => `<div class="pp-mini" style="cursor:default"><span class="badge cu" dir="ltr">${mcode(f.s)}</span><div style="flex:1"><a href="#/company/${f.s.id}"><b class="small">${esc(window.TDtype(f.s.type))}</b></a><div class="xs muted">${esc(T.matName(f.mat))} · ${nf(f.t)} ${L("طن/شهر", "t/mo")} · ${nf(f.km)} ${L("كم", "km")}</div></div></div>`).join("") : `<p class="muted small">${L("لا مطابقات اقتصادية حالياً (المسافة أو المواصفة).", "No economic matches currently (distance or spec).")}</p>`}</div>
         </div>
-        ${isSrc ? `<div class="card mt2"><div class="card-head"><h3>${L("أفضل المطابقات لكل مخلّف", "Best matches per waste")}</h3><a class="btn btn-ghost btn-sm" href="#/match/${s.id}-0">${icon("match")} ${L("على الخريطة", "On map")}</a></div>
+        ${isSrc ? `<div class="card mt2"><div class="card-head"><h3>${L("أفضل المطابقات لكل مخلّف", "Best matches per waste")}</h3><a class="btn btn-ghost btn-sm" href="#/map/${s.id}-0">${icon("match")} ${L("على الخريطة", "On map")}</a></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L("المخلّف", "Waste")}</th><th>${L("المشتري", "Buyer")}</th><th class="n">${L("الدرجة", "Score")}</th><th class="n">${L("كم", "km")}</th><th class="n">${L("صافي/شهر", "Net/mo")}</th></tr></thead><tbody>
-          ${s.wastes.map((w) => { const c = T.candidates(s, w)[0]; return `<tr><td>${esc(T.matName(w.material))}</td><td>${c ? `<a href="#/company/${c.buyer.id}">${esc(T.siteName(c.buyer))}</a>` : `<span class="muted">${L("لا يوجد — فرصة استثمار", "None — investment gap")}</span>`}</td><td class="n">${c ? c.score : "—"}</td><td class="n">${c ? nf(c.km) : "—"}</td><td class="n"><span class="net ${c && c.net >= 0 ? "pos" : "neg"}">${c ? nf(c.net) : "—"}</span></td></tr>`; }).join("")}
+          ${s.wastes.map((w) => { const c = T.candidates(s, w)[0]; return `<tr><td>${esc(T.matName(w.material))}</td><td>${c ? `<a href="#/company/${c.buyer.id}" dir="ltr">${mcode(c.buyer)}</a>` : `<span class="muted">${L("لا يوجد — فرصة استثمار", "None — investment gap")}</span>`}</td><td class="n">${c ? c.score : "—"}</td><td class="n">${c ? nf(c.km) : "—"}</td><td class="n"><span class="net ${c && c.net >= 0 ? "pos" : "neg"}">${c ? nf(c.net) : "—"}</span></td></tr>`; }).join("")}
           </tbody></table></div></div>` : ""}
       </div></div>`;
     }
@@ -302,17 +313,17 @@
   S.about = {
     html() {
       const risks = [
-        [L("تذبذب جودة المخلّف", "Inconsistent waste quality"), L("جواز مخلّف واختبارات مختبرية دورية، ودرجات A/B/C شفافة.", "Waste passport, periodic lab tests, transparent A/B/C grades.")],
-        [L("كلفة النقل تأكل القيمة", "Transport eats the value"), L("حساب مسافة التعادل ومطابقة محلية أولاً، وتجميع الشحنات.", "Break-even distance, local-first matching, load pooling.")],
-        [L("الامتثال التنظيمي", "Regulatory compliance"), L("التكامل مع بيان نقل بيئة وتسجيل المنشآت، لا تجاوزه.", "Integrate with be'ah manifest & registration — never bypass.")],
-        [L("التفاف الطرفين حول المنصّة", "Disintermediation"), L("قيمة مستمرة: جواز، اختبارات، بيان نقل، تقارير أثر للمدينة.", "Ongoing value: passport, testing, manifests, impact reports.")],
-        [L("منافسة منصّات عامة", "Generic platforms"), L("تخصّص في الحجر والتعدين، ومستشار قيمة مضافة، وبيانات تخطيط للمدن.", "Stone/mining specialism, value-added advisor, city planning data.")],
+        [L("تذبذب جودة المخلّف", "Inconsistent waste quality"), L("شهادة جودة لكل إدراج، ومختبرات شريكة، ودرجات A/B/C بعلاوات وخصومات معلنة، ومطالبات جودة خلال 48 ساعة.", "A quality certificate for every listing, partner labs, A/B/C grades with published premiums/discounts, and 48-hour quality claims.")],
+        [L("كلفة النقل تأكل القيمة", "Transport eats the value"), L("الكلفة الواصلة تظهر قبل كل أمر، وخريطة العرض والطلب بمنحنيات الكلفة، وتجميع الشحنات.", "Landed cost shown before every order, a supply-demand map with cost contours, and load pooling.")],
+        [L("الامتثال التنظيمي", "Regulatory compliance"), L("لا شحنة بدون مانيفست بيئة، وأعضاء مسجّلون، وكتاب قواعد يُراجَع مع الجهات المختصة.", "No load without a be'ah manifest, registered members, and a rulebook reviewed with the authorities.")],
+        [L("التفاف الطرفين حول البورصة", "Disintermediation"), L("قيمة لا تتوفر خارجها: ضمان الدفع، تسوية T+2، وزن معتمد، سعر مرجعي، وتقارير أثر.", "Value unavailable outside: payment guarantee, T+2 settlement, certified weights, a reference price, impact reports.")],
+        [L("سيولة منخفضة في البداية", "Thin early liquidity"), L("مزادات مختومة للكميات الكبيرة، وعقود توريد آجلة، وصانعو سوق من المصانع الكبرى.", "Sealed-bid auctions for large lots, term contracts, and anchor plants acting as market makers.")],
         [L("تبنٍّ بطيء من المحاجر", "Slow quarry adoption"), L("تجربة مجانية، زيارات ميدانية، وشراكة مع إدارة المدينة الصناعية.", "Free tier, field visits, partnership with the industrial-city operator.")]
       ];
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("عن المشروع", "About")}</span><h1>${L("تدوير صناعي: من المضيبي إلى الخليج", "Tadweer Sinaei: from Mudhaibi to the GCC")}</h1><p>${L("فكرة هاكاثون لمنصّة تكافل صناعي متخصّصة في مخلّفات التعدين والصناعة. هذا نموذج أولي يعمل بالكامل في المتصفح.", "A hackathon idea for an industrial-symbiosis platform specialised in mining and industrial waste. This prototype runs entirely in the browser.")}</p></div><div class="row">${demoTag()}</div></div>
+        <div class="page-head"><div><span class="eyebrow">${L("عن البورصة", "About the exchange")}</span><h1>${L("بورصة تدوير صناعي: من المضيبي إلى الخليج", "Tadweer Industrial By-products Exchange: from Mudhaibi to the GCC")}</h1><p>${L("سوق منظّم للمواد الثانوية من المحاجر والكسارات والمصانع: رموز وعقود قياسية، ودفتر أوامر، ومقاصة بحساب ضمان، ونقل نظامي ببيان بيئة. هذا نموذج أولي يعمل بالكامل في المتصفح، وكل الأسعار والصفقات فيه محاكاة.", "An organised market for by-products of quarries, crushers and plants: symbols and standard contracts, an order book, escrow clearing and lawful transport under be'ah manifests. This prototype runs entirely in the browser; all prices and trades are simulated.")}</p></div><div class="row">${demoTag()}</div></div>
         <div class="card"><h3>${L("خارطة الطريق", "Roadmap")}</h3><div class="roadmap mt2">
-          ${[[L("النموذج الأولي", "MVP"), L("المضيبي: 10–15 منشأة، جواز المخلّف، المطابقة، الحاسبة.", "Mudhaibi: 10–15 sites, passport, matching, calculator."), "2026"], [L("شمال الشرقية", "North Sharqiyah"), L("سناو، إبراء، القابل، بدية — مختبرات شريكة وتكامل بيان النقل.", "Sinaw, Ibra, Al Qabil, Bidiyah — partner labs and manifest integration."), "2027"], [L("مدن صناعية أخرى", "Other industrial cities"), L("لوحات بيانات للمدن الصناعية الأخرى في عُمان.", "Dashboards for other industrial cities in Oman."), "2028"], [L("الخليج", "GCC"), L("التوسّع إلى أسواق الحجر والتعدين الخليجية.", "Expand to GCC stone & mining markets."), "2029+"]].map((r, i) => `<div class="rm ${i === 0 ? "now" : ""}"><span class="dot">${i + 1}</span><h4>${r[0]}</h4><p class="mb0">${r[1]}</p><span class="xs muted">${r[2]}</span></div>`).join("")}
+          ${[[L("النموذج الأولي", "MVP"), L("المضيبي: 10 رموز، 15–30 عضواً مؤسِّساً، تداول يومي، شهادات جودة، مقاصة عبر حساب ضمان.", "Mudhaibi: 10 symbols, 15–30 founding members, daily sessions, quality certificates, escrow clearing."), "2026"], [L("شمال الشرقية", "North Sharqiyah"), L("سناو، إبراء، القابل، بدية — عقود آجلة ومزادات وتكامل آلي مع بيان نقل بيئة.", "Sinaw, Ibra, Al Qabil, Bidiyah — term contracts, auctions and automated be'ah manifest integration."), "2027"], [L("مدن صناعية أخرى", "Other industrial cities"), L("ربط المدن الصناعية الأخرى في عُمان بنفس الدفتر ومؤشر TIX.", "Connect other Omani industrial cities to the same book and the TIX index."), "2028"], [L("الخليج", "GCC"), L("رموز للمواد الثانوية الخليجية ومؤشر مرجعي إقليمي.", "GCC by-product symbols and a regional reference index."), "2029+"]].map((r, i) => `<div class="rm ${i === 0 ? "now" : ""}"><span class="dot">${i + 1}</span><h4>${r[0]}</h4><p class="mb0">${r[1]}</p><span class="xs muted">${r[2]}</span></div>`).join("")}
         </div></div>
         <div class="grid g2 mt2">
           <div class="card"><h3>${L("المخاطر والتخفيف", "Risks & mitigations")}</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L("الخطر", "Risk")}</th><th>${L("التخفيف", "Mitigation")}</th></tr></thead><tbody>${risks.map((r) => `<tr><td><b>${r[0]}</b></td><td style="white-space:normal">${r[1]}</td></tr>`).join("")}</tbody></table></div></div>
@@ -320,14 +331,15 @@
             <li>${L("النقل", "Transport")} ${A.transport_omr_per_tonne_km} ${L("ر.ع/طن/كم؛ التحميل", "OMR/t/km; loading")} ${A.loading_omr_per_tonne} ${L("ر.ع/طن", "OMR/t")}.</li>
             <li>${L("كلفة التخلّص: منخفض/أساسي/مرتفع", "Disposal cost low/base/high")} = 2 / 3 / 5 ${L("ر.ع/طن", "OMR/t")}.</li>
             <li>${L("المسافة = هافرساين × 1.3 (معامل طرق).", "Distance = haversine × 1.3 road factor.")}</li>
-            <li>${L("سعر الصفقة في المطابقة = 80% من أقصى سعر للمشتري.", "Matching deal price = 80% of buyer max price.")}</li>
+            <li>${L("سعر الدفتر = تسليم أرض المحجر محمَّلاً؛ الكلفة الواصلة = السعر + الرسوم + النقل؛ صافي العائد للبائع = السعر − الرسوم − التحميل، ويُقارَن بكلفة التخلّص المتجنَّبة.", "Book price = FCA quarry, loaded; landed cost = price + fees + freight; seller net-back = price − fees − loading, compared with avoided disposal cost.")}</li>
+            <li>${L("النطاقات المرجعية للأسعار مبنية على أسعار منشورة حيث توجد (انظر «بيانات القطاع والمراجع»)، وإلا فهي تقدير موسوم.", "Reference price bands are built on published prices where they exist (see “Sector data & sources”); otherwise they are tagged estimates.")}</li>
             <li>${L("CO₂: 35 كغ/طن لاستبدال المالئ البكر بناعم الرخام، و0.09 كغ/طن·كم للشاحنات؛ عوامل المعادن والبلاستيك تقديرية.", "CO₂: 35 kg/t for marble fines replacing virgin filler; 0.09 kg/t·km trucking; metal/plastic factors are estimates.")}</li>
-            <li>${L("كل الشركات والكميات والأسعار افتراضية لأغراض العرض.", "All companies, volumes and prices are fictional for the demo.")}</li></ul>
-            <p class="small muted mb0">${L("المنصّة مصمَّمة لتخدم المدن الصناعية مثل مدائن وتتكامل مع أنظمة بيئة؛ ولا تمثّل أياً منهما.", "Designed to serve industrial cities such as Madayn and to integrate with be'ah systems; it does not represent either.")}</p></div>
+            <li>${L("كل الشركات والكميات والأسعار والصفقات افتراضية لأغراض العرض؛ المشاركون في الدفتر مرمَّزون.", "All companies, volumes, prices and trades are fictional for the demo; order-book participants are coded.")}</li></ul>
+            <p class="small muted mb0">${L("البورصة مصمَّمة لتخدم المدن الصناعية مثل مدائن وتتكامل مع أنظمة بيئة؛ ولا تمثّل أياً منهما.", "The exchange is designed to serve industrial cities such as Madayn and to integrate with be'ah systems; it does not represent either.")}</p></div>
         </div>
         <div class="card mt2"><h3>${L("الفريق", "Team")}</h3><div class="team mt1">${[L("قائد المشروع", "Project lead"), L("مهندس تعدين/مواد", "Mining / materials engineer"), L("مطوّر برمجيات", "Software developer"), L("تطوير الأعمال", "Business development")].map((r) => `<div class="member"><div class="av">${icon("about")}</div><b>${L("اسم العضو", "Member name")}</b><div class="small muted">${r}</div></div>`).join("")}</div></div>
-        <div class="card mt2"><h3>${L("المصادر", "Sources")}</h3><ol class="srcs small">${TD.sources.map((s) => `<li>${esc(s.t)} — <a href="${s.url}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></li>`).join("")}</ol><p class="xs muted mb0">${L("الروابط تشير إلى المواقع الرئيسية للجهات؛ ابحث فيها عن الخبر المذكور.", "Links point to each organisation's main site; search there for the cited item.")}</p></div>
-        <div class="card mt2"><div class="row between"><div><h3 class="mb0">${L("بيانات العرض", "Demo data")}</h3><p class="small muted mb0">${L("الإعلانات والجوازات وطلبات التسعير تُحفظ في هذا المتصفح فقط.", "Listings, passports and quote requests are stored in this browser only.")}</p></div><button class="btn btn-dark" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button></div></div>
+        <div class="card mt2"><div class="row between"><h3 class="mb0">${L("المصادر", "Sources")}</h3><a class="btn btn-ghost btn-sm" href="#/refs">${L("بيانات القطاع والمراجع", "Sector data & sources")}</a></div><ol class="srcs small">${TD.sources.map((s) => `<li>${esc(s.t)} — <a href="${s.url}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></li>`).join("")}</ol><p class="xs muted mb0">${L("الروابط تشير إلى المواقع الرئيسية للجهات؛ ابحث فيها عن الخبر المذكور.", "Links point to each organisation's main site; search there for the cited item.")}</p></div>
+        <div class="card mt2"><div class="row between"><div><h3 class="mb0">${L("بيانات العرض", "Demo data")}</h3><p class="small muted mb0">${L("أوامرك وصفقاتك وعقودك وعطاءاتك وطلبات العضوية وشهادات الجودة تُحفظ في هذا المتصفح فقط.", "Your orders, fills, contracts, bids, membership applications and quality certificates are stored in this browser only.")}</p></div><button class="btn btn-dark" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button></div></div>
       </div></div>`;
     }
   };

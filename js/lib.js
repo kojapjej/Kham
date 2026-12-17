@@ -56,7 +56,7 @@
      seller net per tonne = disposal avoided + sale price − distance × rate − loading − commission% × sale price */
   function netPerT(p) {
     const c = (p.commission != null ? p.commission : A.platform_commission_pct) / 100;
-    return p.disposal + p.price - p.km * p.rate - p.loading - c * p.price;
+    return p.disposal + p.price - p.km * p.rate - p.loading - c * p.price - (p.fee || 0);
   }
 
   /* ---------- matching ---------- */
@@ -81,8 +81,11 @@
         if (fit < 1) notes.push(L("مطابقة بديلة بعد معالجة", "Substitute match after processing"));
         const km = roadKm(src, b);
         const qty = Math.min(waste.tonnes_month, n.tonnes_month);
-        const price = Math.round(n.max_price_omr_t * 0.8 * 100) / 100;
-        const perT = netPerT({ disposal, price, km, rate: A.transport_omr_per_tonne_km, loading: A.loading_omr_per_tonne });
+        const X = window.TDX, nsym = X ? X.symOf(n.material) : null;
+        const mkt = nsym ? X.quote(nsym).last : null;
+        const price = Math.round((mkt != null ? Math.min(mkt, n.max_price_omr_t) : n.max_price_omr_t * 0.8) * 100) / 100;
+        const fee = nsym ? X.feePerT(nsym, price) : 0;
+        const perT = netPerT({ disposal, price, km, rate: A.transport_omr_per_tonne_km, loading: A.loading_omr_per_tonne, commission: 0, fee });
         const net = perT * qty;
         const distS = clamp(1 - km / 250, 0, 1);
         const priceS = clamp(perT / 12, 0, 1);
@@ -91,7 +94,7 @@
         if (perT <= 0) score = Math.round(score * 0.6);
         const virgin = (TD.matMeta[n.material] || {}).virgin || price;
         const buyerSave = Math.max(0, virgin - price) * qty;
-        const c = { buyer: b, need: n, fit, km, qty, price, perT, net, score, parts: { fit, distS, priceS, qtyS }, notes, buyerSave };
+        const c = { buyer: b, need: n, fit, km, qty, price, fee, perT, net, score, parts: { fit, distS, priceS, qtyS }, notes, buyerSave };
         if (!best || c.score > best.score) best = c;
       });
       if (best) out.push(best);
@@ -120,7 +123,7 @@
       supplyLeft[sk] -= t; needLeft[nk] -= t;
       const perT = c.perT;
       const virgin = (TD.matMeta[c.need.material] || {}).virgin || c.price;
-      flows.push({ s, b: c.buyer, mat: w.material, needMat: c.need.material, t, price: c.price, km: c.km, perT, net: perT * t, value: c.price * t,
+      flows.push({ s, b: c.buyer, mat: w.material, needMat: c.need.material, t, price: c.price, fee: c.fee || 0, km: c.km, perT, net: perT * t, value: c.price * t,
         buyerSave: Math.max(0, virgin - c.price) * t, co2: t * ((TD.matMeta[w.material] || {}).co2 || 30) - t * c.km * A.co2_kg_per_tonne_km_truck, score: c.score });
     });
     const unmatched = [];
@@ -139,7 +142,7 @@
       sellerNet: flows.reduce((a, f) => a + f.net, 0),
       saved: flows.reduce((a, f) => a + f.t * disposal + f.buyerSave, 0),
       value: flows.reduce((a, f) => a + f.value, 0),
-      commission: flows.reduce((a, f) => a + f.value * A.platform_commission_pct / 100, 0),
+      commission: flows.reduce((a, f) => a + f.t * f.fee * 2, 0),
       co2: flows.reduce((a, f) => a + f.co2, 0) / 1000,
       flows, unmatched,
       companies: allSites().length
