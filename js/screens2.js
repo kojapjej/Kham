@@ -16,7 +16,7 @@
     const lowValueFines = t.flows.filter((f) => f.mat === "quarry_fines" && f.needMat !== "quarry_fines").reduce((a, f) => a + f.t, 0);
     const prod = (id) => TD.products.find((p) => p.id === id);
     const out = [
-      { id: "caco3_filler", ar: "مطحنة كربونات كالسيوم دقيقة (Micronising)", en: "CaCO₃ micronising mill", t: Math.round((un.marble_block_offcuts || 0) * 0.5 + lowValueFines), why: L("كتل رخام بلا مشترٍ + بودرة تُباع حالياً كمالئ منخفض القيمة", "Unsold marble offcuts + fines now sold as low-value filler") },
+      { id: "caco3_filler", ar: "مطحنة كربونات كالسيوم دقيقة (Micronising)", en: "CaCO₃ micronising mill", t: Math.round((un.marble_block_offcuts || 0) * 0.5 + lowValueFines + (un.quarry_fines || 0)), why: L("كتل رخام بلا مشترٍ + بودرة تُباع حالياً كمالئ منخفض القيمة", "Unsold marble offcuts + fines now sold as low-value filler") },
       { id: "white_blocks", ar: "مصنع بلوك وإنترلوك داخل المدينة الصناعية", en: "Block & interlock plant inside the industrial city", t: Math.round((un.crusher_dust_fines || 0) + (un.marble_slurry || 0)), why: L("مصنع البلوك الحالي في القابل أبعد من مسافة التعادل", "Existing block plant (Al Qabil) is beyond break-even distance") },
       { id: "terrazzo", ar: "مصنع بلاط تيرازو", en: "Terrazzo tile plant", t: Math.round((un.marble_block_offcuts || 0) * 0.5 + (un.slab_offcuts || 0)), why: L("كسر رخام وقصاصات ألواح متراكمة", "Accumulating marble offcuts and slab scraps") },
       { id: "fill", ar: "مقاول ردم وإعادة تأهيل مواقع", en: "Fill & site-rehabilitation contractor", t: Math.round(un.overburden || 0), why: L("تربة غطائية بلا استخدام", "Unused overburden") }
@@ -24,44 +24,57 @@
     return out.map((o) => { const p = prod(o.id); const cap = (p.capex[0] + p.capex[1]) / 2; const yearly = o.t * 12 * OPP_MARGIN[o.id]; return Object.assign(o, { capex: p.capex, payback: cap / yearly, margin: OPP_MARGIN[o.id] }); }).sort((a, b) => b.t * b.margin - a.t * a.margin);
   }
 
+  const dl = (a, b) => (b - a > 0.05 ? ` · <b style="color:var(--green)">+${nf(b - a, b - a < 10 ? 1 : 0)} ${L("من الصفقة", "from deal")}</b>` : "");
   S.city = {
     html() {
-      const t = T.totals();
+      const t0 = T.totals();
+      const im = window.TDscn ? TDscn.impact(t0) : null;
+      const t = im ? im.t : t0;
+      const SRC = T.sources().concat(im ? [im.site] : []);
       const flows = t.flows.slice().sort((a, b) => b.t - a.t);
       const manifests = flows.map((f, i) => ({ f, no: "MNF-26-" + String(1040 + i * 7), st: 1 + (T.hash(f.s.id + f.b.id + f.mat) % 3) }));
       const comp = manifests.filter((m) => m.st >= 2).length / (manifests.length || 1);
-      const mats = [...new Set(T.sources().flatMap((s) => s.wastes.map((w) => w.material)))];
-      const srcIds = [...new Set(T.sources().map((s) => s.id))];
+      const mats = [...new Set(SRC.flatMap((s) => s.wastes.map((w) => w.material)))];
+      const srcIds = [...new Set(SRC.map((s) => s.id))];
       const byMat = (m) => t.flows.filter((f) => f.mat === m).reduce((a, f) => a + f.t, 0) + t.unmatched.filter((u) => u.mat === m).reduce((a, u) => a + u.t, 0);
-      const col0 = srcIds.map((id) => { const s = T.site(id); return { id: "s" + id, label: s.user ? L("منشأتك", "Your site") : mcode(s), value: s.wastes.reduce((a, w) => a + w.tonnes_month, 0), color: s.user ? "#2F6F8F" : "#B8742A" }; });
+      const col0 = srcIds.map((id) => { const s = SRC.find((x) => x.id === id); return { id: "s" + id, label: s.user ? L("منشأتك", "Your site") : mcode(s), value: s.wastes.reduce((a, w) => a + w.tonnes_month, 0), color: s.user ? "#2F6F8F" : "#B8742A" }; });
       const col1 = mats.map((m) => ({ id: "m" + m, label: T.matName(m).replace(/\s*\(.*\)/, ""), value: byMat(m), color: TD.matMeta[m].color }));
       const mIdx = (m) => mats.indexOf(m);
       const buyerIds = [...new Set(t.flows.map((f) => f.b.id))].sort((a, b) => { const av = (id) => { const fs = t.flows.filter((f) => f.b.id === id); return fs.reduce((x, f) => x + mIdx(f.mat) * f.t, 0) / fs.reduce((x, f) => x + f.t, 0); }; return av(a) - av(b); });
       const col2 = buyerIds.map((id) => ({ id: "b" + id, label: mcode(T.site(id)), value: t.flows.filter((f) => f.b.id === id).reduce((a, f) => a + f.t, 0), color: "#2F7D5B" }));
       col2.push({ id: "bNONE", label: L("بلا مشترٍ (مكب) ← فرصة", "No buyer (dump) → opportunity"), value: t.unmatched.reduce((a, u) => a + u.t, 0), color: "#A4473A" });
       const links = [];
-      T.sources().forEach((s) => s.wastes.forEach((w) => links.push({ from: "s" + s.id, to: "m" + w.material, value: w.tonnes_month, color: TD.matMeta[w.material].color, title: `${mcode(s)} → ${T.matName(w.material)}: ${nf(w.tonnes_month)} t` })));
+      SRC.forEach((s) => s.wastes.forEach((w) => links.push({ from: "s" + s.id, to: "m" + w.material, value: w.tonnes_month, color: TD.matMeta[w.material].color, title: `${mcode(s)} → ${T.matName(w.material)}: ${nf(w.tonnes_month)} t` })));
       t.flows.forEach((f) => links.push({ from: "m" + f.mat, to: "b" + f.b.id, value: f.t, color: TD.matMeta[f.mat].color, title: `${T.matName(f.mat)} → ${mcode(f.b)}: ${nf(f.t)} t` }));
       t.unmatched.forEach((u) => links.push({ from: "m" + u.mat, to: "bNONE", value: u.t, color: "#A4473A", title: `${T.matName(u.mat)}: ${nf(u.t)} t` }));
       // merge duplicate material links into same node pairs
       const merged = {}; links.forEach((l) => { const k = l.from + ">" + l.to; if (merged[k]) merged[k].value += l.value; else merged[k] = Object.assign({}, l); });
-      const byWil = {}; T.sources().forEach((s) => { const w = s.wilayat.replace(/\s*\(.*\)/, ""); byWil[w] = (byWil[w] || 0) + s.wastes.reduce((a, x) => a + x.tonnes_month, 0); });
+      const byWil = {}; SRC.forEach((s) => { const w = s.wilayat.replace(/\s*\(.*\)/, ""); byWil[w] = (byWil[w] || 0) + s.wastes.reduce((a, x) => a + x.tonnes_month, 0); });
       const R = T.rng(7), months = isEnM();
       const trend = months.map((m, i) => { const ramp = 0.18 + (0.82 * i) / 11; return [i, Math.round(t.diverted * ramp * (0.92 + R() * 0.14))]; });
       trend[11][1] = Math.round(t.diverted);
       const opps = opportunities(t);
       const k = (cls, l, v, u, d) => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}<small>${u || ""}</small></div>${d ? `<div class="d">${d}</div>` : ""}</div>`;
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("لوحة الجهة المشغلة للمدينة الصناعية", "Industrial-city operator dashboard")}</span><h1>${L("أين تذهب المواد الثانوية في المضيبي ومحيطها", "Where by-products go in and around Al Mudhaibi")}</h1><p>${L("لوحة للجهة المشغلة لمدينة صناعية (مثل مدائن): الأطنان التي تجد مشترياً عبر السوق، وما يبقى بلا مشترٍ، والامتثال لبيان النقل، وأيّ مصانع يجب جذبها. المنشآت معروضة برموز الأعضاء.", "A dashboard for an industrial-city operator (such as Madayn): tonnes that find a buyer through the market, what remains unsold, manifest compliance, and which factories to attract. Sites are shown by member code.")}</p></div><div class="row">${demoTag()}</div></div>
+        <div class="page-head"><div><span class="eyebrow">${L("لوحة الفرص والمؤشرات", "Opportunities & indicators board")}</span><h1>${L("المخلّفات كمورد اقتصادي وفرصة استثمارية", "Waste as an economic resource and an investment opportunity")}</h1><p>${L("لوحة لإدارة مدينة صناعية أو جهة تنمية: الأطنان المحوَّلة عن المكب، والقيمة المضافة، وما يبقى بلا مشترٍ، وأيّ مصانع يجب جذبها. المنشآت معروضة برموز الأعضاء، وكل الأرقام تجريبية.", "A board for an industrial-city or development authority: tonnes diverted from the dump, value added, what remains unsold, and which plants to attract. Sites are shown by member code; all figures are demo data.")}</p>${window.TDcrit ? TDcrit("city") : ""}</div><div class="row">${demoTag()}</div></div>
+        ${im ? `<div class="card scn-win mb2"><div class="row between"><h3>${L("أثر صفقة سيناريو العرض", "Impact of the demo-scenario deal")}</h3><span class="badge gr">${L("مضافة للوحة", "Added to the board")}</span></div>
+          <p class="small mb0">${esc(im.site.name_ar)} ← ${esc(window.TDtype(im.flow.b.type))} <span class="code" dir="ltr">${esc(mcode(im.flow.b))}</span>: ${nf(im.v.qty)} ${L("طن/شهر", "t/mo")} ${esc(T.matName(im.flow.mat))}. ${L("الطن انتقل من كلفة تخلّص", "Each tonne moved from a disposal cost of")} <b>−${nf(im.v.disposal, 2)}</b> ${L("إلى صافي قيمة", "to a net value of")} <b style="color:var(--green)">+${nf(im.r.perT, 2)}</b> ${L("ر.ع", "OMR")}.${im.rest > 0.5 ? " " + L(`الباقي ${nf(im.rest)} طن/شهر بلا مشترٍ ويغذّي فرصة الاستثمار أدناه.`, `The remaining ${nf(im.rest)} t/mo has no buyer and feeds the investment opportunity below.`) : ""}</p></div>` : `<div class="card mb2"><p class="small mb0">${L("لم تُضف صفقة السيناريو بعد. ", "The scenario deal has not been added yet. ")}<a href="#/demo">${L("نفّذ سيناريو العرض", "Run the demo scenario")}</a> ${L("لترى أثرها هنا.", "to see its impact here.")}</p></div>`}
         <div class="kpis">
-          ${k("dark", L("إجمالي المخلّفات", "Total waste"), nf(t.waste), L(" طن/شهر", " t/mo"), L(T.sources().length + " مصادر", T.sources().length + " sources"))}
-          ${k("pos", L("مطابَق ومحوَّل", "Matched & diverted"), nf(t.diverted), L(" طن/شهر", " t/mo"), nf(t.rate * 100) + "% " + L("من الإجمالي", "of total"))}
-          ${k("cu", L("قيمة المبادلات", "Traded value"), nf(t.value), L(" ر.ع/شهر", " OMR/mo"), L("رسوم السوق ", "Market fees ") + nf(t.commission) + L(" ر.ع", " OMR"))}
-          ${k("", L("CO₂ متجنَّب", "CO₂ avoided"), nf(t.co2), L(" طن/شهر", " t/mo"), L("تقدير", "estimate"))}
-          ${k("", L("صافي فائدة البائعين", "Sellers' net benefit"), nf(t.sellerNet), L(" ر.ع/شهر", " OMR/mo"))}
-          ${k("", L("وفورات إجمالية", "Total savings"), nf(t.saved), L(" ر.ع/شهر", " OMR/mo"), L("تخلّص متجنَّب + فرق المادة البكر", "avoided disposal + virgin gap"))}
+          ${k("dark", L("إجمالي المخلّفات", "Total waste"), nf(t.waste), L(" طن/شهر", " t/mo"), L(SRC.length + " مصادر", SRC.length + " sources") + dl(t0.waste, t.waste))}
+          ${k("pos", L("مطابَق ومحوَّل", "Matched & diverted"), nf(t.diverted), L(" طن/شهر", " t/mo"), nf(t.rate * 100) + "% " + L("من الإجمالي", "of total") + dl(t0.diverted, t.diverted))}
+          ${k("cu", L("قيمة المبادلات", "Traded value"), nf(t.value), L(" ر.ع/شهر", " OMR/mo"), L("رسوم السوق ", "Market fees ") + nf(t.commission) + L(" ر.ع", " OMR") + dl(t0.value, t.value))}
+          ${k("", L("CO₂ متجنَّب", "CO₂ avoided"), nf(t.co2), L(" طن/شهر", " t/mo"), L("تقدير", "estimate") + dl(t0.co2, t.co2))}
+          ${k("", L("صافي فائدة البائعين", "Sellers' net benefit"), nf(t.sellerNet), L(" ر.ع/شهر", " OMR/mo"), dl(t0.sellerNet, t.sellerNet))}
+          ${k("", L("وفورات إجمالية", "Total savings"), nf(t.saved), L(" ر.ع/شهر", " OMR/mo"), L("تخلّص متجنَّب + فرق المادة البكر", "avoided disposal + virgin gap") + dl(t0.saved, t.saved))}
           ${k("", L("أعضاء نشطون", "Active members"), nf(t.companies), "", L("بائعون ومشترون", "sellers & buyers"))}
           ${k(comp >= 0.8 ? "pos" : "cu", L("الامتثال لبيان النقل", "Manifest compliance"), nf(comp * 100), "%", L("محاكاة", "simulated"))}
+        </div>
+        <div class="section-head mt3"><span class="eyebrow">${L("الاستدامة والقيمة المضافة", "Sustainability & value added")}</span><h2>${L("ماذا يعني ذلك سنوياً", "What it means per year")}</h2><p>${L("مشتقة من الأرقام أعلاه × 12. تقديرات تجريبية.", "Derived from the figures above × 12. Demo estimates.")}</p></div>
+        <div class="kpis">
+          ${k("pos", L("أطنان لم تذهب للمكب", "Tonnes kept out of the dump"), nf(t.diverted * 12), L(" طن/سنة", " t/yr"), dl(t0.diverted * 12, t.diverted * 12))}
+          ${k("pos", L("CO₂ متجنَّب", "CO₂ avoided"), nf(t.co2 * 12), L(" طن/سنة", " t/yr"), L("تقدير", "estimate") + dl(t0.co2 * 12, t.co2 * 12))}
+          ${k("cu", L("القيمة المضافة للطن المحوَّل", "Value added per diverted tonne"), nf((t.value + t.diverted * A.landfill_or_dump_cost_omr_per_tonne.base) / Math.max(1, t.diverted), 2), L(" ر.ع/طن", " OMR/t"), L("سعر البيع + كلفة تخلّص متجنَّبة", "sale price + avoided disposal"))}
+          ${k("dark", L("قيمة اقتصادية سنوية", "Annual economic value"), nf((t.value + t.saved) * 12), L(" ر.ع/سنة", " OMR/yr"), L("مبادلات + وفورات", "trades + savings") + dl((t0.value + t0.saved) * 12, (t.value + t.saved) * 12))}
         </div>
         <div class="card mt2"><div class="card-head"><div><h3>${L("مخطط التدفّق: الأعضاء البائعون ← المواد ← الأعضاء المشترون", "Flow: seller members → materials → buyer members")}</h3><p class="sub">${L("طن/شهر · الشريط الأحمر = ما يذهب للمكب اليوم", "t/month · red = goes to dump today")}</p></div></div>
           <div style="overflow-x:auto"><div style="min-width:860px">${T.sankey({ w: 1140, h: 520, rtl: !T.isEn(), columns: [col0, col1, col2], links: Object.values(merged), label: "sankey" })}</div></div></div>
@@ -73,9 +86,9 @@
         <div class="grid g2">${opps.map((o) => `<div class="opp"><div class="row between"><h4>${esc(L(o.ar, o.en))}</h4><span class="badge cu">${L("تقدير", "Estimate")}</span></div><p class="small muted mb0">${esc(o.why)}</p>
           <div class="kv"><div><small>${L("المعروض المتاح", "Available supply")}</small><b>${nf(o.t)}</b> <small>${L("طن/شهر", "t/mo")}</small></div><div><small>${L("رأس المال التقديري", "Indicative CAPEX")}</small><b>${capex(o.capex)}</b></div><div><small>${L("الاسترداد", "Payback")}</small><b>${o.payback < 1 ? "< 1" : nf(o.payback, 1)}</b> <small>${L("سنة", "yrs")}</small></div></div>
           <p class="xs muted mt1 mb0">${L("هامش افتراضي", "Assumed margin")} ${nf(o.margin, 1)} ${L("ر.ع/طن", "OMR/t")}</p></div>`).join("")}</div>
-        <div class="card mt3"><div class="card-head"><div><h3>${L("متتبّع الامتثال لبيان النقل", "Manifest compliance tracker")}</h3><p class="sub">${L("محاكاة — يتكامل مع منظومة بيئة للبيانات، ولا يحلّ محلّها", "Simulated — integrates with be'ah's manifest system, never replaces it")}</p></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>${L("مكتمل", "Done")}</span><span><i class="dot" style="background:var(--copper)"></i>${L("جارٍ", "In progress")}</span></div></div>
-          <div class="tbl-wrap"><table class="tbl wrapcells"><thead><tr><th>${L("رقم البيان", "Manifest")}</th><th>${L("البائع", "Seller")}</th><th>${L("المشتري", "Buyer")}</th><th>${L("المادة", "Material")}</th><th class="n">${L("طن/شهر", "t/mo")}</th><th>${L("مسجَّل في بيئة", "be'ah registered")}</th><th>${L("بيان صادر", "Manifest issued")}</th><th>${L("مُسلَّم", "Delivered")}</th></tr></thead><tbody>
-          ${manifests.map((m) => `<tr><td class="tnum">${m.no}</td><td><a href="#/company/${m.f.s.id}" dir="ltr">${mcode(m.f.s)}</a></td><td><a href="#/company/${m.f.b.id}" dir="ltr">${mcode(m.f.b)}</a></td><td>${esc(T.matName(m.f.mat))}</td><td class="n">${nf(m.f.t)}</td>${[1, 2, 3].map((s) => `<td>${m.st >= s ? `<span class="badge gr">${icon("check")} ${L("نعم", "Yes")}</span>` : m.st + 1 === s ? `<span class="badge cu">${L("جارٍ", "Pending")}</span>` : `<span class="badge">—</span>`}</td>`).join("")}</tr>`).join("")}
+        <div class="card mt3"><div class="card-head"><div><h3>${L("متتبّع الامتثال لبيان النقل", "Manifest compliance tracker")}</h3><p class="sub">${L("محاكاة بالكامل — لا يوجد ربط فعلي بأي نظام حكومي", "Fully simulated — no live link to any government system")}</p></div><div class="legend"><span><i class="dot" style="background:var(--green)"></i>${L("مكتمل", "Done")}</span><span><i class="dot" style="background:var(--copper)"></i>${L("جارٍ", "In progress")}</span></div></div>
+          <div class="tbl-wrap"><table class="tbl wrapcells"><thead><tr><th>${L("رقم البيان", "Manifest")}</th><th>${L("البائع", "Seller")}</th><th>${L("المشتري", "Buyer")}</th><th>${L("المادة", "Material")}</th><th class="n">${L("طن/شهر", "t/mo")}</th><th>${L("المنشأة مسجّلة", "Facility registered")}</th><th>${L("بيان صادر", "Manifest issued")}</th><th>${L("مُسلَّم", "Delivered")}</th></tr></thead><tbody>
+          ${manifests.map((m) => `<tr><td class="tnum">${m.no}</td><td>${m.f.scn ? `<span class="code" dir="ltr">${mcode(m.f.s)}</span> <span class="badge gr">${L("السيناريو", "Scenario")}</span>` : `<a href="#/company/${m.f.s.id}" dir="ltr">${mcode(m.f.s)}</a>`}</td><td><a href="#/company/${m.f.b.id}" dir="ltr">${mcode(m.f.b)}</a></td><td>${esc(T.matName(m.f.mat))}</td><td class="n">${nf(m.f.t)}</td>${[1, 2, 3].map((s) => `<td>${m.st >= s ? `<span class="badge gr">${icon("check")} ${L("نعم", "Yes")}</span>` : m.st + 1 === s ? `<span class="badge cu">${L("جارٍ", "Pending")}</span>` : `<span class="badge">—</span>`}</td>`).join("")}</tr>`).join("")}
           </tbody></table></div></div>
       </div></div>`;
     }
@@ -235,7 +248,7 @@
             <li>${L("السعر الواصل = سعر أرض الموقع + المسافة × الأجرة + التحميل.", "Delivered price = ex-site price + distance × rate + loading.")}</li>
             <li>${L("النطاقات المرجعية مبنية على أسعار منشورة حيث توجد، وإلا فهي تقدير موسوم.", "Reference bands use published prices where they exist, otherwise tagged estimates.")}</li>
             <li>${L("كل الشركات والكميات والعطاءات افتراضية لأغراض العرض؛ المشاركون مرمَّزون.", "All companies, volumes and bids are fictional for the demo; participants are coded.")}</li></ul>
-            <p class="small muted mb0">${L("مصمَّم ليخدم المدن الصناعية مثل مدائن ويتكامل مع أنظمة بيئة؛ ولا يمثّل أياً منهما.", "Designed to serve industrial cities such as Madayn and to integrate with be'ah systems; it does not represent either.")}</p></div>
+            <p class="small muted mb0">${L("مصمَّم ليخدم المدن الصناعية والجهات التنظيمية؛ لا يوجد حالياً أي ربط فعلي بأنظمتها، ولا يمثّل أي جهة.", "Designed to serve industrial cities and regulators; it has no live link to their systems today and represents no entity.")}</p></div>
         </div>
         <div class="card mt2"><div class="row between"><div><h3 class="mb0">${L("بيانات العرض", "Demo data")}</h3><p class="small muted mb0">${L("عطاءاتك ولوتاتك وعروض العقود وشهادات الجودة تُحفظ في هذا المتصفح فقط.", "Your bids, lots, contract offers and quality passports are stored in this browser only.")}</p></div><button class="btn btn-dark" data-reset>${icon("reset")} ${L("إعادة ضبط العرض", "Reset demo")}</button></div></div>
       </div></div>`;

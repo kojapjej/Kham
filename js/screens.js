@@ -152,6 +152,8 @@
     ["km", "المسافة إلى المشتري", "Distance to buyer", "كم", "km", 0, 150, 1, 25],
     ["rate", "أجرة النقل", "Transport rate", "ر.ع/طن/كم", "OMR/t/km", 0.02, 0.2, 0.005, 0.08],
     ["loading", "التحميل والمناولة", "Loading & handling", "ر.ع/طن", "OMR/t", 0, 2, 0.05, 0.4],
+    ["sorting", "الفرز والتنظيف", "Sorting & cleaning", "ر.ع/طن", "OMR/t", 0, 5, 0.05, 0.5],
+    ["processing", "المعالجة (تجفيف/طحن/نزح)", "Processing (drying/milling/dewatering)", "ر.ع/طن", "OMR/t", 0, 10, 0.1, 0.8],
     ["lab", "الاختبار المختبري", "Lab test", "ر.ع/اختبار", "OMR/test", 0, 200, 5, 45],
     ["tests", "عدد الاختبارات سنوياً", "Lab tests per year", "اختبار", "tests", 0, 12, 1, 1],
     ["fee", "رسم السوق", "Market fee", "ر.ع/طن", "OMR/t", 0, 2, 0.05, 0.1],
@@ -167,7 +169,7 @@
     const platform = 2 * v.fee * v.qty + labYear / 12;
     const co2f = (TD.matMeta[v.material] || {}).co2 || 35;
     const co2 = (v.qty * co2f - v.qty * v.km * A.co2_kg_per_tonne_km_truck) / 1000;
-    const be = (v.disposal + v.price - v.loading - v.fee - labYear / (12 * Math.max(1, v.qty))) / v.rate;
+    const be = (v.disposal + v.price - v.loading - (v.sorting || 0) - (v.processing || 0) - v.fee - labYear / (12 * Math.max(1, v.qty))) / v.rate;
     return { perT, monthly, annual, buyerSave, platform, co2, be, labYear, c };
   }
   window.TDcalc = calcCompute;
@@ -175,7 +177,7 @@
   S.calc = {
     html() {
       return `<div class="page"><div class="wrap">
-        <div class="page-head"><div><span class="eyebrow">${L("حاسبة صافي العائد", "Net-benefit calculator")}</span><h1>${L("كم يربح البائع بدل دفع كلفة المكب؟", "What does the seller gain instead of paying the dump?")}</h1><p>${L("للبائع الذي يوصل المادة إلى المشتري: التوفير من المكب + سعر البيع − النقل − التحميل − رسم السوق. السعر الافتراضي = السعر المرجعي لهذا الشهر. المثال: 200 طن/شهر طين قص رخام إلى مصنع على بعد 25 كم.", "For a seller delivering to the buyer: avoided dump fee + sale price − freight − loading − market fee. Default price = this month's reference price. Example: 200 t/month marble slurry to a plant 25 km away.")}</p></div>
+        <div class="page-head"><div><span class="eyebrow">${L("حاسبة صافي العائد", "Net-benefit calculator")}</span><h1>${L("كم تساوي المخلّفات بدل أن تكون كلفة تخلّص؟", "What is the waste worth instead of a disposal cost?")}</h1><p>${L("صافي القيمة = سعر البيع + كلفة التخلّص المتجنَّبة − النقل (المسافة × الأجرة + التحميل) − الفرز − المعالجة − رسم السوق. كل الافتراضات قابلة للتعديل، والقيم الافتراضية تقديرات تجريبية وليست أسعاراً منشورة.", "Net value = sale price + avoided disposal − transport (distance × rate + loading) − sorting − processing − market fee. Every assumption is editable; defaults are demo estimates, not published prices.")}</p>${window.TDcrit ? TDcrit("calc") : ""}<div id="cDeal"></div></div>
           <div class="row"><span class="small muted">${L("سيناريو كلفة التخلّص", "Disposal scenario")}</span><div class="seg" id="scen"><button data-v="low">${L("منخفض 2", "Low 2")}</button><button data-v="base" class="on">${L("أساسي 3", "Base 3")}</button><button data-v="high">${L("مرتفع 5", "High 5")}</button></div></div></div>
         <div class="split">
           <form class="card" id="cf">
@@ -185,7 +187,7 @@
             <button class="btn btn-ghost btn-sm" type="button" id="cReset">${icon("reset")} ${L("المثال الافتراضي", "Default example")}</button>
           </form>
           <div>
-            <div class="card"><div class="row between"><div><div class="small muted">${L("صافي فائدة البائع الشهرية", "Seller net benefit / month")}</div><div class="res-big" id="rMonthly"></div></div><div style="text-align:end"><div class="small muted">${L("سنوياً (بعد الاختبارات)", "Annual (after lab tests)")}</div><div class="res-big" style="font-size:28px" id="rAnnual"></div></div></div>
+            <div class="card"><div class="row between"><div><div class="small muted">${L("صافي العائد الشهري", "Net return / month")}</div><div class="res-big" id="rMonthly"></div></div><div style="text-align:end"><div class="small muted">${L("سنوياً (بعد الاختبارات)", "Annual (after lab tests)")}</div><div class="res-big" style="font-size:28px" id="rAnnual"></div></div></div>
               <div class="kpis mt2" id="rKpis"></div></div>
             <div class="card mt2"><div class="card-head"><div><h3>${L("تفكيك الطن الواحد", "Per-tonne breakdown")}</h3><p class="sub">${L("ر.ع لكل طن", "OMR per tonne")}</p></div></div><div id="rWaterfall"></div></div>
             <div class="card mt2"><div class="card-head"><div><h3>${L("الحساسية للمسافة", "Sensitivity to distance")}</h3><p class="sub">${L("صافي البائع الشهري مقابل المسافة لكل سيناريو", "Monthly seller net vs distance, per scenario")}</p></div><div class="legend"><span><i style="background:#8A929A"></i>${L("منخفض", "Low")}</span><span><i style="background:#B8742A;height:4px"></i>${L("أساسي/الحالي", "Current")}</span><span><i style="background:#2F7D5B"></i>${L("مرتفع", "High")}</span></div></div><div id="rChart"></div></div>
@@ -193,7 +195,7 @@
           </div>
         </div></div></div>`;
     },
-    mount(root) {
+    mount(root, params) {
       const f = $("#cf", root);
       const vals = () => { const v = { material: f.material.value }; CALC_FIELDS.forEach((x) => (v[x[0]] = parseFloat(f[x[0]].value) || 0)); return v; };
       const syncFrom = (name, val) => { if (f[name]) f[name].value = val; if (f[name + "_r"]) f[name + "_r"].value = val; };
@@ -205,14 +207,15 @@
         $("#cSticky").innerHTML = `<span>${L("الصافي", "Net")}: <b style="color:${r.monthly >= 0 ? "#8FD3B0" : "#F0A193"}">${sign(r.monthly)}</b> ${L("ر.ع/شهر", "OMR/mo")}</span><span>${L("التعادل", "Break-even")}: <b>${nf(Math.max(0, r.be), 1)}</b> ${L("كم", "km")}</span>`;
         $("#rAnnual").innerHTML = `${sign(r.annual)} <small>${L("ر.ع", "OMR")}</small>`;
         $("#rKpis").innerHTML = [
-          ["", L("صافي لكل طن", "Net per tonne"), sign(r.perT, 2), L("ر.ع", "OMR")],
+          ["", L("صافي القيمة لكل طن", "Net value per tonne"), sign(r.perT, 2), L("ر.ع", "OMR")],
+          ["pos", L("التوفير من التخلّص/شهر", "Disposal saving/mo"), nf(v.disposal * v.qty), L("ر.ع", "OMR"), L("كلفة مكب لم تُدفع", "dump cost not paid")],
           ["pos", L("وفر المشتري/شهر", "Buyer saving/mo"), sign(r.buyerSave), L("ر.ع", "OMR"), L("مقابل المادة البكر", "vs virgin material")],
           ["cu", L("رسوم السوق/شهر", "Market fees/mo"), nf(r.platform, 1), L("ر.ع", "OMR"), L("الطرفان + اختبارات", "both sides + lab")],
           ["", L("CO₂ متجنَّب/شهر", "CO₂ avoided/mo"), sign(r.co2, 1), L("طن", "t")],
           ["dark", L("مسافة التعادل", "Break-even distance"), r.be > 0 ? nf(r.be, 1) : "0", L("كم", "km"), L("صافي = صفر", "net = 0")]
         ].map((k) => `<div class="kpi ${k[0]}"><div class="l">${k[1]}</div><div class="v">${k[2]}<small>${k[3]}</small></div>${k[4] ? `<div class="d">${k[4]}</div>` : ""}</div>`).join("");
         $("#rKpis").style.gridTemplateColumns = "repeat(auto-fit, minmax(122px, 1fr))";
-        const parts = [[L("تخلّص متجنَّب", "Avoided disposal"), v.disposal], [L("سعر البيع", "Sale price"), v.price], [L("النقل", "Transport") + ` (${nf(v.km)}×${v.rate})`, -v.km * v.rate], [L("التحميل", "Loading"), -v.loading], [L("رسم السوق", "Market fee"), -v.fee], [L("الصافي/طن", "Net/t"), r.perT]];
+        const parts = [[L("سعر البيع", "Sale price"), v.price], [L("تخلّص متجنَّب", "Avoided disposal"), v.disposal], [L("النقل", "Transport") + ` (${nf(v.km)}×${v.rate})`, -v.km * v.rate], [L("التحميل", "Loading"), -v.loading], [L("الفرز", "Sorting"), -v.sorting], [L("المعالجة", "Processing"), -v.processing], [L("رسم السوق", "Market fee"), -v.fee], [L("صافي القيمة/طن", "Net value/t"), r.perT]];
         const mx = Math.max(...parts.map((p) => Math.abs(p[1]))) || 1;
         $("#rWaterfall").innerHTML = parts.map((p, i) => `<div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><span class="small" style="width:150px;flex-shrink:0">${esc(p[0])}</span><div style="flex:1;height:22px;background:var(--marble);border-radius:6px;overflow:hidden"><div style="height:100%;width:${(Math.abs(p[1]) / mx) * 100}%;background:${i === parts.length - 1 ? (p[1] >= 0 ? "var(--graphite)" : "var(--red)") : p[1] >= 0 ? "var(--green)" : "var(--copper)"};border-radius:6px;transition:width .5s var(--ease)"></div></div><b class="small tnum" style="width:64px;text-align:end">${p[1] >= 0 ? "+" : "−"}${nf(Math.abs(p[1]), 2)}</b></div>`).join("");
         const xMax = Math.max(100, Math.ceil((r.be * 1.4) / 10) * 10, v.km + 10);
@@ -222,12 +225,12 @@
           markers: [{ x: v.km, y: r.monthly, color: "#1E2227", label: L("الحالي ", "Now ") + nf(v.km) + L(" كم", " km") }, { x: r.be, y: 0, color: "#A4473A", label: L("التعادل ", "Break-even ") + nf(r.be, 1) + L(" كم", " km"), row: 1 }],
           xTitle: L("المسافة (كم)", "Distance (km)"), yTitle: L("ر.ع/شهر", "OMR/month"), label: "sensitivity" });
         $("#rFormula").innerHTML =
-          `<span class="m">// seller net-back per tonne (DAP), vs paying the dump</span><br>net/t = D + P − d×r − L − fee<br>` +
-          `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c">${v.disposal}</span> + <span class="c">${v.price}</span> − <span class="c">${v.km}</span>×<span class="c">${v.rate}</span> − <span class="c">${v.loading}</span> − <span class="c">${v.fee}</span> = <span class="g">${nf(r.perT, 3)} OMR/t</span><br>` +
+          `<span class="m">// net value per tonne = sale + avoided disposal − transport − sorting − processing − fee</span><br>net/t = P + D − (d×r + L) − S − Pr − fee<br>` +
+          `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="c">${v.price}</span> + <span class="c">${v.disposal}</span> − (<span class="c">${v.km}</span>×<span class="c">${v.rate}</span> + <span class="c">${v.loading}</span>) − <span class="c">${v.sorting}</span> − <span class="c">${v.processing}</span> − <span class="c">${v.fee}</span> = <span class="g">${nf(r.perT, 3)} OMR/t</span><br>` +
           `monthly = net/t × Q = ${nf(r.perT, 3)} × ${nf(v.qty)} = <span class="g">${nf(r.monthly, 2)} OMR</span><br>` +
-          `<span class="m">// = (D + P − d×r − L) × Q − fee×Q = ${nf((v.disposal + v.price - v.km * v.rate - v.loading) * v.qty, 2)} − ${nf(v.fee * v.qty, 2)}</span><br>` +
+          
           `annual = monthly × 12 − lab × tests = ${nf(r.monthly * 12, 2)} − ${nf(r.labYear, 2)} = <span class="g">${nf(r.annual, 2)} OMR</span><br>` +
-          `break-even d* = (D + P − L − fee − lab×tests/(12Q)) / r = <span class="g">${nf(r.be, 2)} km</span><br>` +
+          `break-even d* = (P + D − L − S − Pr − fee − lab×tests/(12Q)) / r = <span class="g">${nf(r.be, 2)} km</span><br>` +
           `buyer saving = (virgin − P) × Q = (${v.virgin} − ${v.price}) × ${nf(v.qty)} = <span class="g">${nf(r.buyerSave, 2)} OMR/mo</span>`;
       };
       CALC_FIELDS.forEach((x) => {
@@ -240,6 +243,12 @@
       $$("#scen button").forEach((b) => b.addEventListener("click", () => { $$("#scen button").forEach((x) => x.classList.remove("on")); b.classList.add("on"); syncFrom("disposal", A.landfill_or_dump_cost_omr_per_tonne[b.dataset.v]); upd(); }));
       $("#cReset").addEventListener("click", () => { CALC_FIELDS.forEach((x) => syncFrom(x[0], x[8])); f.material.value = "marble_slurry"; setMat("marble_slurry"); $$("#scen button").forEach((x) => x.classList.toggle("on", x.dataset.v === "base")); upd(); });
       setMat("marble_slurry");
+      const deal = (params && params[0] === "deal" && window.TDscn) ? TDscn.dealInputs() : null;
+      if (deal) {
+        f.material.value = deal.material;
+        CALC_FIELDS.forEach((x) => { if (deal[x[0]] != null) syncFrom(x[0], deal[x[0]]); });
+        $("#cDeal").innerHTML = `<div class="scn-note mt1">${icon("check")} ${L("القيم محمّلة من صفقة سيناريو العرض — عدّل أي افتراض وشاهد أثره.", "Values loaded from the demo-scenario deal — change any assumption to see its effect.")}</div>`;
+      }
       upd();
     }
   };
