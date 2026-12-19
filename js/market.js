@@ -135,14 +135,26 @@
 
   /* ---------- listings: what factories and merchants are offering (all demo examples) ----------
      unit: how it is sold in small amounts. bagKg for bags. minKg: the smallest you can buy. */
+  /* days until the seller can deliver (demo estimates) */
+  const LEAD = { l1: 3, l2: 5, l5: 2, l7: 7, l8: 4, l9: 6, l10: 2, l11: 9, l12: 3, l13: 1, l14: 4, l15: 3, l16: 8, l17: 4, l18: 10 };
   const DEMO_LISTINGS = [
     { id: "l1", mat: "marble_white", wil: "MUD", qty: 200, price: 6, unit: "bag", bagKg: 50, minKg: 50, level: "lab", round: "r1", sAr: "مصنع قص رخام أبيض", sEn: "White marble cutting plant", noteAr: "مطحونة جافة من قصاصات بيضاء نظيفة فقط — مو من طين القص.", noteEn: "Dry-crushed from clean white offcuts only — not from cutting slurry." },
     { id: "l2", mat: "marble_chips", wil: "MUD", qty: 1500, price: 1.5, unit: "t", minKg: 1000, level: "field", round: "r2", sAr: "محجر رخام أبيض", sEn: "White marble quarry" },
     { id: "l5", mat: "crusher_dust", wil: "MUD", qty: 2500, price: 0.8, unit: "t", minKg: 2000, level: "field", sAr: "كسارة في سناو", sEn: "Crusher in Sinaw" },
     { id: "l7", mat: "marble_chips", wil: "DIM", qty: 800, price: 1, unit: "t", minKg: 1000, level: "field", sAr: "محجر رخام داكن", sEn: "Dark marble quarry" },
     { id: "l8", mat: "cd_waste", wil: "IBR", qty: 600, price: 0.5, unit: "t", minKg: 5000, level: "field", sAr: "مقاول هدم", sEn: "Demolition contractor" },
-    { id: "l9", mat: "steel_scrap", wil: "IBR", qty: 18, price: 85, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" }
-  ].map((o) => Object.assign({ demo: true }, o));
+    { id: "l9", mat: "steel_scrap", wil: "IBR", qty: 18, price: 85, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" },
+    /* added 19 Dec so the advisor can compare three offers for each material */
+    { id: "l10", mat: "marble_white", wil: "IBR", qty: 120, price: 7, unit: "bag", bagKg: 50, minKg: 50, level: "lab", sAr: "مصنع رخام وجرانيت", sEn: "Marble & granite plant", noteAr: "مطحونة جافة من قصاصات بيضاء.", noteEn: "Dry-crushed from white offcuts." },
+    { id: "l11", mat: "marble_white", wil: "DIM", qty: 60, price: 5.5, unit: "bag", bagKg: 50, minKg: 500, level: "none", sAr: "ورشة قص رخام", sEn: "Marble cutting workshop" },
+    { id: "l12", mat: "marble_chips", wil: "IBR", qty: 300, price: 2, unit: "t", minKg: 500, level: "field", sAr: "مصنع أحجار", sEn: "Stone factory" },
+    { id: "l13", mat: "crusher_dust", wil: "IBR", qty: 1800, price: 0.9, unit: "t", minKg: 2000, level: "field", sAr: "كسارة", sEn: "Crusher" },
+    { id: "l14", mat: "crusher_dust", wil: "QAB", qty: 900, price: 1.1, unit: "t", minKg: 2000, level: "none", sAr: "كسارة", sEn: "Crusher" },
+    { id: "l15", mat: "cd_waste", wil: "MUD", qty: 450, price: 0.6, unit: "t", minKg: 5000, level: "field", sAr: "مقاول هدم", sEn: "Demolition contractor" },
+    { id: "l16", mat: "cd_waste", wil: "BID", qty: 300, price: 0.4, unit: "t", minKg: 5000, level: "none", sAr: "مقاول بناء", sEn: "Building contractor" },
+    { id: "l17", mat: "steel_scrap", wil: "MUD", qty: 10, price: 90, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" },
+    { id: "l18", mat: "steel_scrap", wil: "BID", qty: 6, price: 80, unit: "t", minKg: 500, level: "none", sAr: "ورشة صيانة معدات", sEn: "Equipment repair workshop" }
+  ].map((o) => Object.assign({ demo: true, lead: LEAD[o.id] }, o));
 
   const userListings = () => store.get("td_listings", []).filter((l) => MATS.some((m) => m.k === l.mat)); // drops saved listings of removed materials
   function addListing(o) {

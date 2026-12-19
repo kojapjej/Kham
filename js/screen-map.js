@@ -75,6 +75,18 @@
     </div>`;
   }
 
+  function routeInfo(from, to) {
+    const km = M.km(from, to);
+    return `<div class="mp-fac">
+      <div class="mp-fac-h"><span class="mk-badge deal">${tr("مسار من المستشار", "Route from the advisor")}</span><span class="tag tag-demo">${tr("تقريبي", "Approximate")}</span></div>
+      <h3>${tr("من المورّد إلى موقعك", "From the supplier to you")}</h3>
+      <div class="mp-route"><span><i class="mk-dot s"></i>${tr("المورّد", "Supplier")} – ${esc(M.wilName(from))}</span><span class="mp-arrow">${icon("arrow")}</span><span><i class="mk-dot d"></i>${tr("أنت", "You")} – ${esc(M.wilName(to))}</span></div>
+      <div class="rx-of-kv"><span><small>${tr("المسافة على الطريق", "Road distance")}</small><b>${U.num(nf(km, 0))} ${tr("كم", "km")}</b></span></div>
+      <p class="xs muted">${tr("النقطتان في المنطقة الصناعية لكل ولاية، وليستا موقع منشأة بعينها.", "Both points sit in each wilayat's industrial area, not at a specific facility.")}</p>
+      <a class="btn btn-ghost btn-sm" href="#/advisor">${icon("arrow")} ${tr("رجوع للمستشار", "Back to the advisor")}</a>
+    </div>`;
+  }
+
   function facList() {
     const by = {};
     G.fac.forEach((f) => (by[f.w] = by[f.w] || []).push(f));
@@ -274,6 +286,18 @@
           if (dl) { map.invalidateSize(); map.flyToBounds(dl.ln.getBounds().pad(1.2), { maxZoom: 11, duration: U.reduced() ? 0 : 1 }); showInfo(dealInfo(dl.d), true); const mc = $(".mp-mapcard", root); if (mc) mc.scrollIntoView({ block: "center" }); }
         }, 500);
       } else if (params[0] === "fac" && params[1]) t2 = setTimeout(() => select(params[1]), 500);
+      else if (params[0] === "route" && M.WIL.some((w) => w.k === params[1]) && M.WIL.some((w) => w.k === params[2])) {
+        /* from the advisor: the suggested supplier's area → the buyer's area (generic spots, not real facilities) */
+        const a = X.spot("s", params[1]), c = X.spot("d", params[2]), pts = arc(a, c, 0.22);
+        Lf.polyline(pts, { pane: "links", color: "#fff", weight: 9, opacity: 0.9, interactive: false }).addTo(map);
+        Lf.polyline(pts, { pane: "links", color: "#B8742A", weight: 5, opacity: 1, className: "mp-flow hot", interactive: false }).addTo(map);
+        [a, c].forEach((pt, i) => Lf.circleMarker([pt.lat, pt.lon], { pane: "links", radius: i ? 7 : 6, color: "#fff", weight: 2.5, fillColor: i ? "#1E2227" : "#B8742A", fillOpacity: 1, interactive: false }).addTo(map));
+        t2 = setTimeout(() => {
+          map.invalidateSize(); map.flyToBounds(Lf.latLngBounds(pts).pad(0.9), { maxZoom: 11, duration: U.reduced() ? 0 : 1 });
+          showInfo(routeInfo(params[1], params[2]), true);
+          const mc = $(".mp-mapcard", root); if (mc) mc.scrollIntoView({ block: "center" });
+        }, 500);
+      }
 
       const onClick = (e) => {
         const bb = e.target.closest("[data-base]"); if (bb && !bb.disabled) { setPref("base", bb.getAttribute("data-base")); setBase(bb.getAttribute("data-base")); return; }

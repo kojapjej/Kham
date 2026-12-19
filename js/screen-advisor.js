@@ -44,7 +44,37 @@
         { mat: "crusher_dust", proc: [0, "بدون معالجة", "no processing"], whyAr: "ناعم الكسارات للردم وتسوية الطبقات.", whyEn: "Crusher fines for fill and levelling layers." }
       ],
       caveatAr: "الطبقات الإنشائية تحتاج موافقة المهندس وفحص تدرّج الحبيبات. ابدأ بالردم والطرق الترابية.", caveatEn: "Structural layers need the engineer's approval and a grading test. Start with fill and gravel roads." },
+    /* added 19 Dec */
+    { k: "interlock", ar: "مصنع إنترلوك وبلاط أرصفة", en: "Interlock & paver plant", kw: ["انترلوك", "انترلك", "ارصفه", "رصيف", "interlock", "paver"], qty: 60,
+      need: [
+        { mat: "crusher_dust", proc: [0.6, "غربلة 0–5 مم", "screening to 0–5 mm"], whyAr: "ناعم الكسارات ركام ناعم لطبقة الإنترلوك بدل جزء من الرمل المغسول.", whyEn: "Crusher fines are fine aggregate for pavers, replacing part of the washed sand." },
+        { mat: "marble_chips", proc: [1.5, "تكسير وغربلة حسب اللون", "crushing and screening by colour"], whyAr: "كسر الرخام الأبيض أو الداكن يعطي الطبقة الوجهية لوناً ثابتاً بدون صبغة.", whyEn: "White or dark marble chips give the face layer a steady colour without pigment.", newPrice: 6, newAr: "ركام جديد", newEn: "new aggregate" }
+      ],
+      caveatAr: "افحص مقاومة الضغط والتآكل حسب المواصفة القياسية قبل البيع، وخلّ نسبة الناعم في الحدود المسموحة.", caveatEn: "Test compressive strength and abrasion to the standard before selling, and keep fines within limits." },
+    { k: "readymix", ar: "مصنع خرسانة جاهزة", en: "Ready-mix plant", kw: ["خرسانه جاهزه", "جاهزه", "ريدي", "ريدمكس", "خلاطه", "readymix", "ready-mix", "ready mix"], qty: 120,
+      need: [{ mat: "crusher_dust", proc: [0.6, "غربلة وغسيل خفيف", "screening and light washing"], whyAr: "ناعم الكسارات يحل محل جزء من الرمل في الخلطة ويخفّض تكلفة المتر المكعب.", whyEn: "Crusher fines replace part of the sand in the mix and cut the cost per cubic metre." }],
+      caveatAr: "سوِّ خلطة تجريبية واختبر المكعبات بعد 7 و28 يوم، وافحص الطين والكلوريدات في الناعم.", caveatEn: "Run a trial mix and test cubes at 7 and 28 days, and check the fines for clay and chlorides." },
+    { k: "paint", ar: "مصنع دهانات ومعاجين", en: "Paint & putty plant", kw: ["دهان", "دهانات", "معجون", "معاجين", "بويه", "صبغ", "paint", "putty", "filler"], qty: 15,
+      need: [{ mat: "marble_white", proc: [8, "طحن ناعم جداً وتصنيف الحبيبات", "ultra-fine grinding and classifying"], whyAr: "بودرة الرخام الأبيض كربونات كالسيوم، وهي الحشوة الأساسية في المعاجين والدهانات المائية.", whyEn: "White marble powder is calcium carbonate, the main filler in putty and water-based paint.", newPrice: 60, newAr: "كربونات كالسيوم صناعية مطحونة", newEn: "industrial ground calcium carbonate" }],
+      caveatAr: "اطلب عيّنة وافحص النقاوة (95% كربونات كالسيوم أو أكثر) والبياض ونعومة الحبيبات قبل أي طلبية.", caveatEn: "Get a sample and test purity (95% CaCO₃ or more), whiteness and fineness before any order." },
+    { k: "garden", ar: "تنسيق حدائق", en: "Landscaping", kw: ["حدائق", "حديقه", "تنسيق", "لاندسكيب", "ممرات", "مشتل", "landscap", "garden", "nursery"], qty: 20,
+      need: [
+        { mat: "marble_chips", proc: [3, "غسيل وفرز حسب اللون والحجم", "washing and sorting by colour and size"], whyAr: "كسر الرخام المغسول حصى زينة للأحواض والممرات بدل الحصى المعبّأ.", whyEn: "Washed marble chips make decorative gravel for beds and paths instead of bagged gravel.", newPrice: 25, newAr: "حصى زينة معبّأ", newEn: "bagged decorative gravel" },
+        { mat: "crusher_dust", proc: [0, "بدون معالجة", "no processing"], whyAr: "ناعم الكسارات طبقة أساس مدكوكة تحت الممرات والبلاط.", whyEn: "Crusher fines make a compacted base under paths and paving." }
+      ],
+      caveatAr: "اغسل الحصى من الغبار قبل الفرش، وابعده عن النباتات اللي تحتاج تربة حامضية لأن الرخام يرفع القلوية.", caveatEn: "Wash the gravel before laying, and keep it away from acid-loving plants: marble raises alkalinity." },
+    { k: "farm", ar: "مزرعة: طرق وتصريف وتربة", en: "Farm: tracks, drainage and soil", kw: ["مزرعه", "مزارع", "زراعه", "زراعي", "تربه", "تصريف", "farm", "soil", "drainage"], qty: 30,
+      need: [
+        { mat: "cd_waste", proc: [2.5, "تكسير وغربلة", "crushing and screening"], whyAr: "ركام الهدم المكسّر يرصف طرق المزرعة الداخلية ويثبّتها وقت الأمطار.", whyEn: "Crushed rubble surfaces the farm's inner tracks and keeps them firm in the rain." },
+        { mat: "crusher_dust", proc: [0, "بدون معالجة", "no processing"], whyAr: "ناعم الكسارات لفرشات التصريف تحت الأحواض وحول المضخات.", whyEn: "Crusher fines for drainage beds under planters and around pumps." }
+      ],
+      caveatAr: "تربة شمال الشرقية أغلبها جيرية قلوية أصلاً، فما ننصح بإضافة بودرة الرخام للتربة إلا إذا أثبت فحص الحموضة (pH) إنها حامضية.", caveatEn: "Most soil in North Al Sharqiyah is already calcareous and alkaline, so we don't advise adding marble powder unless a pH test shows the soil is acidic." },
+    { k: "metal", ar: "ورشة حدادة", en: "Metal workshop", kw: ["حداده", "حداد", "لحام", "خرده", "سكراب", "ابواب", "شبابيك", "steel", "weld", "scrap", "metal", "smith"], qty: 2,
+      need: [{ mat: "steel_scrap", proc: [10, "فرز حسب السماكة وقص وتنظيف الصدأ", "sorting by thickness, cutting and rust cleaning"], whyAr: "قطع الحديد الزايدة من الورش تكفي للأعمال الصغيرة: حوامل وبوابات ومظلات.", whyEn: "Leftover steel from workshops is enough for small jobs: brackets, gates and shades.", newPrice: 301, newAr: "حديد تسليح جديد في عُمان (GCC Pricing، نوفمبر 2026)", newEn: "new rebar in Oman (GCC Pricing, Nov 2026)" }],
+      caveatAr: "الخردة ما تستخدم في الأعمال الإنشائية أو حديد التسليح. افحص السماكة والصدأ قبل الشراء.", caveatEn: "Scrap is never for structural work or rebar. Check thickness and rust before buying." },
   ];
+  /* market material → reverse-market material, for «انشر طلب» */
+  const TO_RMAT = { marble_white: "marble_powder", marble_chips: "stone_pieces", crusher_dust: "crusher_fines", cd_waste: "spare_stones" };
   CASES.forEach((c) => (c.nkw = c.kw.map((k) => ({ w: k[0] === "~" ? 0.5 : 1, k: norm(k.replace(/^~/, "")) }))));
   const OTHER = { k: "other", ar: "أخرى", en: "Something else" };
 
@@ -66,22 +96,48 @@
   function advise(c, q, w) {
     return c.need.map((n) => {
       const mt = M.mat(n.mat);
-      const cands = M.listings().filter((l) => l.mat === n.mat);
-      if (!cands.length) return null;
-      const scored = cands.map((l) => ({ l, p: M.price(l, q, w) })).sort((a, b) => a.p.perT - b.p.perT);
-      const { l, p } = scored[0];
-      const proc = n.proc[0];
-      const ours = p.perT + proc;
       const newP = n.newPrice || mt.newPrice;
-      const save = newP ? 1 - ours / newP : null;
-      return { n, mt, l, p, proc, ours, newP, newLabel: n.newPrice ? L(n.newAr, n.newEn) : L(mt.newAr, mt.newEn), save };
-    }).filter(Boolean);
+      const base = { n, mt, newP, newLabel: n.newPrice ? L(n.newAr, n.newEn) : L(mt.newAr, mt.newEn), proc: n.proc[0] };
+      const cands = M.listings().filter((l) => l.mat === n.mat);
+      if (!cands.length) return Object.assign(base, { none: true });
+      const offers = cands.map((l) => { const p = M.price(l, q, w); return { l, p, ours: p.perT + n.proc[0], lead: l.lead || null }; })
+        .sort((a, b) => a.ours - b.ours).slice(0, 3);
+      const best = offers[0];
+      const tag = (f) => offers.length > 1 ? offers.reduce((a, b) => (f(b) < f(a) ? b : a)) : null;
+      const fast = tag((o) => (o.lead == null ? 99 : o.lead)), near = tag((o) => o.p.km);
+      const save = newP ? 1 - best.ours / newP : null;
+      return Object.assign(base, { l: best.l, p: best.p, ours: best.ours, offers, fast, near, save });
+    });
   }
 
   const qtyTxt = (q) => U.qtyPlain(q * 1000);
 
-  function answerCard(a, q) {
-    const { n, mt, l, p } = a;
+  /* links out: post the need on the reverse market (prefilled), see the delivery route on the map */
+  const reqLink = (c, mk, q, w) => TO_RMAT[mk] ? `#/requests/new/${TO_RMAT[mk]}/${Math.max(1, Math.round(q))}/${w}/${encodeURIComponent(c.ar + "|" + c.en)}` : null;
+  const routeLink = (from, to) => `#/map/route/${from}/${to}`;
+
+  const leadTxt = (d) => !d ? "—" : TDL.isEn() ? `in ${d} day${d === 1 ? "" : "s"}` : d === 1 ? "خلال يوم" : d === 2 ? "خلال يومين" : `خلال ${U.num(nf(d))} ${d > 10 ? "يوماً" : "أيام"}`;
+  function compareTable(a) {
+    const flag = (o) => [o === a.offers[0] ? `<span class="cmp-flag best">${L("الأوفر", "Best price")}</span>` : "", a.fast === o && o !== a.offers[0] ? `<span class="cmp-flag">${L("الأسرع", "Fastest")}</span>` : "", a.near === o && o !== a.offers[0] && o !== a.fast ? `<span class="cmp-flag">${L("الأقرب", "Nearest")}</span>` : ""].join("");
+    return `<div class="cmp3" role="table" aria-label="${L("مقارنة العروض", "Offer comparison")}">
+      <div class="cmp3-h" role="row"><span role="columnheader">${L("المورد", "Supplier")}</span><span role="columnheader">${L("المسافة", "Distance")}</span><span role="columnheader">${L("التوريد", "Delivery")}</span><span role="columnheader">${L("السعر الواصل", "Delivered")}</span></div>
+      ${a.offers.map((o) => `<div class="cmp3-r${o === a.offers[0] ? " on" : ""}" role="row">
+        <span role="cell"><b>${esc(L(o.l.sAr || "", o.l.sEn || o.l.sAr || ""))}</b><small>${esc(M.wilName(o.l.wil))} · ${esc(L(M.LEVELS[o.l.level || "none"].ar, M.LEVELS[o.l.level || "none"].en))}</small>${flag(o)}</span>
+        <span role="cell">${U.num(nf(o.p.km))} ${L("كم", "km")}</span>
+        <span role="cell">${leadTxt(o.lead)}</span>
+        <span role="cell"><b>${U.num(U.pf(o.ours, 1))}</b> ${U.perT()}</span>
+      </div>`).join("")}
+      <p class="xs muted mb0">${L("السعر الواصل = المادة + النقل + عمولة المشغّل + المعالجة البسيطة. العروض أمثلة للعرض.", "Delivered = material + transport + operator fee + simple processing. Offers are demo examples.")}</p>
+    </div>`;
+  }
+
+  function answerCard(a, q, c, w) {
+    const { n, mt } = a;
+    const rq = reqLink(c, n.mat, q, w);
+    if (a.none) return `<div class="ans"><div class="ans-h"><div><b>${esc(L(mt.ar, mt.en))}</b></div></div>
+      <p>${esc(L(n.whyAr, n.whyEn))}</p><p class="muted">${L("ما فيه عرض لهذي المادة في السوق الحين. انشر طلبك وخلّ الموردين يقدّمون لك.", "No listing for this material right now. Post your need and let suppliers come to you.")}</p>
+      <div class="row">${rq ? `<a class="btn btn-sm btn-cu" href="${rq}">${icon("send")} ${L("انشر طلب في السوق العكسي", "Post on the reverse market")}</a>` : `<a class="btn btn-sm btn-ghost" href="#/">${icon("market")} ${L("شوف السوق", "See the market")}</a>`}</div></div>`;
+    const { l, p } = a;
     const max = Math.max(a.newP || 0, a.ours);
     return `<div class="ans">
       <div class="ans-h"><span class="ans-tx">${texture(mt.tex, l.id + "a", 120, 120)}</span><div><b>${esc(L(mt.ar, mt.en))}</b><small>${icon("pin")} ${esc(L(l.sAr || "", l.sEn || l.sAr || ""))} · ${esc(M.wilName(l.wil))} · ${p.km} ${L("كم", "km")}</small></div>${l.demo ? U.demoTag() : ""}</div>
@@ -90,19 +146,24 @@
         <div><span>${L("سعر المادة + النقل + عمولة المشغّل", "Material + transport + operator fee")}</span><b>${U.num(U.pf(p.perT, 1))} ${U.perT()}</b></div>
         <div><span>${icon("gear")} ${L("معالجة بسيطة", "Simple processing")}: ${esc(L(n.proc[1], n.proc[2]))}</span><b>${a.proc ? "+" + U.num(U.pf(a.proc, 1)) + " " + U.perT() : U.num("0")}</b></div>
       </div>
+      ${a.offers.length > 1 ? compareTable(a) : ""}
       ${a.newP ? `<div class="cmp">
         <div class="cmp-r"><span>${L("لو اشتريتها من السوق جديدة", "If you bought it new")} <small>(${esc(a.newLabel)})</small></span><span class="cbar new"><i data-fill="${a.newP / max}"></i></span><b>~${U.num(U.pf(a.newP, 1))} ${U.perT()}</b></div>
-        <div class="cmp-r"><span>${L("من هنا مع النقل والعمولة والمعالجة", "From here with transport, fee and processing")}</span><span class="cbar ours"><i data-fill="${a.ours / max}"></i></span><b>~${U.num(U.pf(a.ours, 1))} ${U.perT()}</b></div>
+        <div class="cmp-r"><span>${L("أوفر عرض مع النقل والعمولة والمعالجة", "Best offer with transport, fee and processing")}</span><span class="cbar ours"><i data-fill="${a.ours / max}"></i></span><b>~${U.num(U.pf(a.ours, 1))} ${U.perT()}</b></div>
         ${a.save > 0 ? `<p class="save">${L("توفّر", "You save")} <b>~${U.num(nf(a.save * 100))}%</b> · ${L("تقريباً", "about")} ${U.rial((a.newP - a.ours) * q)} ${L("في الشهر", "a month")}</p>` : `<p class="save no">${L("ما فيه توفير واضح هنا — الأفضل تشتري جديد.", "No clear saving here — buying new is better.")}</p>`}
       </div>` : ""}
       ${U.priceRef(n.mat)}
-      <div class="row">${l.round ? `<a class="btn btn-sm btn-cu" href="#/rounds/${l.round}">${icon("rounds")} ${L("ادخل جولة التوزيع", "Join the round")}</a>` : ""}<a class="btn btn-sm btn-ghost" href="#/">${icon("market")} ${L("شوف السوق", "See the market")}</a></div>
+      <div class="row">
+        <a class="btn btn-sm btn-ghost" href="${routeLink(l.wil, w)}">${icon("pin")} ${L("شوف الطريق على الخريطة", "See the route on the map")}</a>
+        ${rq ? `<a class="btn btn-sm btn-ghost" href="${rq}">${icon("send")} ${L("انشر طلب في السوق العكسي", "Post on the reverse market")}</a>` : ""}
+        ${l.round ? `<a class="btn btn-sm btn-cu" href="#/rounds/${l.round}">${icon("rounds")} ${L("ادخل جولة التوزيع", "Join the round")}</a>` : `<a class="btn btn-sm btn-cu" href="#/">${icon("market")} ${L("اطلب من السوق", "Order from the market")}</a>`}
+      </div>
     </div>`;
   }
 
   S.advisor = {
     html() {
-      const ex = [L("عندي مزرعة دجاج بيّاض في القابل وأحتاج 2 طن كالسيوم بالشهر", "I run a layer farm in Al Qabil and need 2 t of calcium a month"), L("مطحنة أعلاف صغيرة في إبراء", "A small feed mill in Ibra"), L("أسوي أثاث من الجريد", "I make furniture from palm ribs")];
+      const ex = [L("عندي مزرعة دجاج بيّاض في القابل وأحتاج 2 طن كالسيوم بالشهر", "I run a layer farm in Al Qabil and need 2 t of calcium a month"), L("مطحنة أعلاف صغيرة في إبراء", "A small feed mill in Ibra"), L("مصنع إنترلوك في المضيبي يحتاج 50 طن ناعم كسارات", "An interlock plant in Al Mudhaibi needing 50 t of crusher fines")];
       return `<div class="page pg-adv">
         <section class="wrap adv">
           <div class="adv-intro" data-tilt-zone>
@@ -153,8 +214,8 @@
         st.stage = "done";
         store.set("td_adv", { c: st.c.k, q: st.q, w: st.w });
         const res = advise(st.c, st.q, st.w);
-        botSay(L(`تمام: ${st.c.ar} في ${M.wil(st.w).ar}، تحتاج تقريباً ${qtyTxt(st.q)} في الشهر. هذا أفضل شي لك من المعروض:`, `OK: ${st.c.en} in ${M.wil(st.w).en}, about ${qtyTxt(st.q)} a month. Here is the best fit from the listings:`), 700);
-        res.slice(0, 2).forEach((a, i) => botSay(answerCard(a, st.q), i ? 900 : 1100));
+        botSay(L(`تمام: ${st.c.ar} في ${M.wil(st.w).ar}، تحتاج تقريباً ${qtyTxt(st.q)} في الشهر. قارنت لك أفضل العروض:`, `OK: ${st.c.en} in ${M.wil(st.w).en}, about ${qtyTxt(st.q)} a month. I compared the best offers for you:`), 700);
+        res.slice(0, 2).forEach((a, i) => botSay(answerCard(a, st.q, st.c, st.w), i ? 900 : 1100));
         botSay(`<p class="caveat-b">${icon("warn")} ${esc(L(st.c.caveatAr, st.c.caveatEn))}</p>`, 700);
         await botSay(`${L("تبي تجرّب شي ثاني؟", "Want to try something else?")}${chips([["again", L("نشاط ثاني", "Another activity")], ["q:ask", L("غيّر الكمية", "Change the amount")], ["w:ask", L("غيّر الولاية", "Change the wilayat")]])}<p class="xs dim mb0">${L("الأرقام تقديرية: أسعار النقل والمعالجة والسوق تتحدّث بعد سؤال الموردين.", "Numbers are estimates: transport, processing and market prices get updated after asking suppliers.")}</p>`, 500);
       }

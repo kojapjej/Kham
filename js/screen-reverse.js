@@ -87,7 +87,8 @@
         if (e.target.closest("[data-post]")) postForm();
       };
       root.addEventListener("click", onClick);
-      if (params && params[0]) setTimeout(() => openReq(params[0]), 50);
+      if (params && params[0] === "new") setTimeout(() => postForm({ mat: params[1], t: +params[2], wil: params[3], buyer: params[4] }), 50);
+      else if (params && params[0]) setTimeout(() => openReq(params[0]), 50);
       return () => root.removeEventListener("click", onClick);
     }
   };
@@ -174,14 +175,21 @@
   }
 
   /* ---------- post a new request (buyer) ---------- */
-  function postForm() {
+  /* pre: optional prefill from the advisor {mat, t, wil, buyer: "عربي|English"} */
+  function postForm(pre) {
+    pre = pre || {};
+    const BUYERS = ["مصنع إنترلوك|Interlock factory", "مصنع بلوك|Block factory", "مصنع خرسانة جاهزة|Ready-mix plant", "ورشة ديكور|Decor workshop", "مشروع تنسيق حدائق|Landscaping project", "مصنع دهانات ومعاجين|Paint & putty plant"];
+    const buyers = pre.buyer && pre.buyer.includes("|") && !BUYERS.includes(pre.buyer) ? [pre.buyer].concat(BUYERS) : BUYERS;
+    const pMat = X.RMATS.some((m) => m.k === pre.mat) ? pre.mat : X.RMATS[0].k;
+    const pT = pre.t > 0 ? Math.round(pre.t) : 20;
+    const pWil = M.WIL.some((w) => w.k === pre.wil) ? pre.wil : "IBR";
     sheet(`<h2 class="sh-t">${L("انشر طلب شراء", "Post a purchase request")}</h2>
       <form id="rqForm" class="rx-form" novalidate>
         <div class="rx-f2">
-          <div class="field"><label for="rqBuyer">${L("نوع منشأتك", "Your facility")}</label><select id="rqBuyer" class="inp">${["مصنع إنترلوك|Interlock factory", "مصنع بلوك|Block factory", "مصنع خرسانة جاهزة|Ready-mix plant", "ورشة ديكور|Decor workshop", "مشروع تنسيق حدائق|Landscaping project", "مصنع دهانات ومعاجين|Paint & putty plant"].map((s) => { const [a, e] = s.split("|"); return `<option value="${esc(s)}">${esc(L(a, e))}</option>`; }).join("")}</select></div>
-          <div class="field"><label for="rqMat">${L("المادة المطلوبة", "Material")}</label><select id="rqMat" class="inp">${X.RMATS.map((m) => `<option value="${m.k}">${esc(L(m.ar, m.en))}</option>`).join("")}</select></div>
-          <div class="field"><label for="rqT">${L("الكمية (طن)", "Quantity (t)")}</label><input id="rqT" class="inp" type="number" inputmode="numeric" min="1" step="1" value="20"></div>
-          <div class="field"><label for="rqWil">${L("الموقع", "Location")}</label><select id="rqWil" class="inp">${U.wilOptions("IBR")}</select></div>
+          <div class="field"><label for="rqBuyer">${L("نوع منشأتك", "Your facility")}</label><select id="rqBuyer" class="inp">${buyers.map((s) => { const [a, e] = s.split("|"); return `<option value="${esc(s)}"${s === pre.buyer ? " selected" : ""}>${esc(L(a, e))}</option>`; }).join("")}</select></div>
+          <div class="field"><label for="rqMat">${L("المادة المطلوبة", "Material")}</label><select id="rqMat" class="inp">${X.RMATS.map((m) => `<option value="${m.k}"${m.k === pMat ? " selected" : ""}>${esc(L(m.ar, m.en))}</option>`).join("")}</select></div>
+          <div class="field"><label for="rqT">${L("الكمية (طن)", "Quantity (t)")}</label><input id="rqT" class="inp" type="number" inputmode="numeric" min="1" step="1" value="${pT}"></div>
+          <div class="field"><label for="rqWil">${L("الموقع", "Location")}</label><select id="rqWil" class="inp">${U.wilOptions(pWil)}</select></div>
           <div class="field"><label for="rqSup">${L("التوريد", "Supply")}</label><select id="rqSup" class="inp">${X.SUPPLY.map((s) => `<option value="${s.k}"${s.k === "monthly" ? " selected" : ""}>${esc(L(s.ar, s.en))}</option>`).join("")}</select></div>
           <div class="field"><label for="rqDays">${L("مدة استقبال العروض (أيام)", "Offers open for (days)")}</label><input id="rqDays" class="inp" type="number" inputmode="numeric" min="1" max="60" value="7"></div>
         </div>
