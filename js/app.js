@@ -63,7 +63,7 @@
     $("#tabbar").innerHTML = ROUTES.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}"${r.k === cur ? ' aria-current="page"' : ""}>${icon(r.ic)}<span>${L(r.sar || r.ar, r.sen || r.en)}</span></a>`).join("");
     $("#langBtn").textContent = TDL.isEn() ? "عربي" : "EN";
     $("#langBtn").setAttribute("aria-label", TDL.isEn() ? "التبديل إلى العربية" : "Switch to English");
-    $$("[data-i]").forEach((el) => { const d = { brand: ["خام", "Kham"], brandSub: ["سوق بالتجزئة · شمال الشرقية", "Retail market · N. Al Sharqiyah"] }[el.getAttribute("data-i")]; if (d) el.textContent = L(d[0], d[1]); });
+    $$("[data-i]").forEach((el) => { const d = { brand: ["خام", "Kham"], brandSub: ["سوق · شمال الشرقية", "Market · N. Al Sharqiyah"] }[el.getAttribute("data-i")]; if (d) el.textContent = L(d[0], d[1]); });
     const b = $(".brand"); if (b) b.setAttribute("aria-label", BRAND());
     $("#mainnav").setAttribute("aria-label", L("التنقل الرئيسي", "Main navigation"));
     $("#tabbar").setAttribute("aria-label", L("تنقل سريع", "Quick navigation"));
