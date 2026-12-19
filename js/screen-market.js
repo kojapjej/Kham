@@ -114,6 +114,7 @@
         <div class="field"><label for="shTo">${L("وين نوصّلها؟", "Deliver to")}</label><select class="inp" id="shTo">${U.wilOptions(me())}</select></div>
       </div>
       <div id="shOut" aria-live="polite"></div>
+      ${U.priceRef(l.mat)}
       <div class="row sh-actions">
         <button type="button" class="btn btn-cu" id="shBuy">${icon("bag")} ${L("اشترِ بالتجزئة", "Buy retail")}</button>
         ${r ? `<a class="btn btn-ghost" href="#/rounds/${r.id}">${icon("rounds")} ${L("أو ادخل جولة التوزيع", "Or join the round")}</a>` : ""}
