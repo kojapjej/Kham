@@ -34,8 +34,7 @@
     marble: { tex: "marble", c1: "#EEEAE2", c2: "#8E8A84" }, slab: { tex: "slab", c1: "#F2EEE7", c2: "#6E6A66" },
     powder: { tex: "powder", c1: "#F7F5F0", c2: "#D8D3C8" }, dust: { tex: "dust", c1: "#BCA98E", c2: "#7D6A52" },
     soil: { tex: "soil", c1: "#A97E5A", c2: "#6B4A33" }, metal: { tex: "metal", c1: "#9AA3AB", c2: "#4D555C" },
-    copper: { tex: "metal", c1: "#C98A55", c2: "#7A4A26" }, wood: { tex: "wood", c1: "#D7B07A", c2: "#8B5E34" },
-    palm: { tex: "wood", c1: "#C9B07A", c2: "#6E5A2E" }, pits: { tex: "soil", c1: "#9A6A44", c2: "#5A3A22" }
+    copper: { tex: "metal", c1: "#C98A55", c2: "#7A4A26" },
   };
   /* ---------- textures (generated SVG, no images) ---------- */
   let _uid = 0;

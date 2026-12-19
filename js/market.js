@@ -80,19 +80,14 @@
      All rough estimates, to be replaced by real quotes. */
   const GROUPS = [
     { k: "stone", ar: "رخام وحجر", en: "Marble & stone" },
-    { k: "palm", ar: "نخيل وتمر", en: "Palm & dates" },
     { k: "build", ar: "بناء", en: "Building" },
     { k: "metal", ar: "معادن", en: "Metals" },
-    { k: "wood", ar: "خشب", en: "Wood" }
   ];
   const MATS = [
     { k: "marble_white", g: "stone", tex: "powder", ar: "بودرة كالسيوم من الرخام الأبيض", en: "White marble calcium powder", newPrice: 45, newAr: "حجر جيري/كالسيوم علف معبّأ", newEn: "bagged feed limestone" },
     { k: "marble_chips", g: "stone", tex: "slab", ar: "كسر وقصاصات الرخام", en: "Marble chips & offcuts", newPrice: 35, newAr: "حصى رخام مصنّف معبّأ", newEn: "graded bagged marble aggregate" },
     { k: "crusher_dust", g: "build", tex: "dust", ar: "ناعم الكسارات", en: "Crusher fines", newPrice: 5, newAr: "رمل مغسول", newEn: "washed sand" },
     { k: "cd_waste", g: "build", tex: "soil", ar: "ركام بناء وهدم", en: "Construction & demolition rubble", newPrice: 4.5, newAr: "ركام طبقة أساس جديد", newEn: "new sub-base aggregate" },
-    { k: "palm_fronds", g: "palm", tex: "palm", ar: "سعف وجريد النخيل", en: "Palm fronds & ribs", newPrice: 60, newAr: "غطاء تربة/ملش معبّأ", newEn: "bagged mulch" },
-    { k: "date_pits", g: "palm", tex: "pits", ar: "نوى التمر", en: "Date pits", newPrice: 130, newAr: "شعير علف", newEn: "feed barley" },
-    { k: "sawdust", g: "wood", tex: "wood", ar: "نشارة خشب نظيفة", en: "Clean sawdust", newPrice: 40, newAr: "فرشة دواجن معبّأة", newEn: "bagged poultry bedding" },
     { k: "steel_scrap", g: "metal", tex: "metal", ar: "حديد وخردة", en: "Steel & scrap", newPrice: null }
   ];
   const mat = (k) => MATS.find((m) => m.k === k) || MATS[0];
@@ -109,16 +104,13 @@
   const DEMO_LISTINGS = [
     { id: "l1", mat: "marble_white", wil: "MUD", qty: 200, price: 6, unit: "bag", bagKg: 50, minKg: 50, level: "lab", round: "r1", sAr: "مصنع قص رخام أبيض", sEn: "White marble cutting plant", noteAr: "مطحونة جافة من قصاصات بيضاء نظيفة فقط — مو من طين القص.", noteEn: "Dry-crushed from clean white offcuts only — not from cutting slurry." },
     { id: "l2", mat: "marble_chips", wil: "MUD", qty: 1500, price: 1.5, unit: "t", minKg: 1000, level: "field", round: "r2", sAr: "محجر رخام أبيض", sEn: "White marble quarry" },
-    { id: "l3", mat: "palm_fronds", wil: "QAB", qty: 300, price: 3, unit: "t", minKg: 500, level: "field", round: "r3", sAr: "مزارع نخيل (تجميع)", sEn: "Palm farms (pooled)" },
-    { id: "l4", mat: "date_pits", wil: "BID", qty: 40, price: 25, unit: "bag", bagKg: 25, minKg: 25, level: "lab", round: "r4", sAr: "مصنع تعبئة تمور", sEn: "Date packing plant" },
     { id: "l5", mat: "crusher_dust", wil: "MUD", qty: 2500, price: 0.8, unit: "t", minKg: 2000, level: "field", sAr: "كسارة في سناو", sEn: "Crusher in Sinaw" },
-    { id: "l6", mat: "sawdust", wil: "IBR", qty: 15, price: 12, unit: "bag", bagKg: 20, minKg: 20, level: "field", sAr: "ورش نجارة (تجميع)", sEn: "Carpentry workshops (pooled)" },
     { id: "l7", mat: "marble_chips", wil: "DIM", qty: 800, price: 1, unit: "t", minKg: 1000, level: "field", sAr: "محجر رخام داكن", sEn: "Dark marble quarry" },
     { id: "l8", mat: "cd_waste", wil: "IBR", qty: 600, price: 0.5, unit: "t", minKg: 5000, level: "field", sAr: "مقاول هدم", sEn: "Demolition contractor" },
     { id: "l9", mat: "steel_scrap", wil: "IBR", qty: 18, price: 85, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" }
   ].map((o) => Object.assign({ demo: true }, o));
 
-  const userListings = () => store.get("td_listings", []);
+  const userListings = () => store.get("td_listings", []).filter((l) => MATS.some((m) => m.k === l.mat)); // drops saved listings of removed materials
   function addListing(o) {
     const list = userListings();
     const it = Object.assign({ id: "u" + Date.now().toString(36), level: "none", mine: true, unit: "t", minKg: 500, ts: Date.now() }, o);
@@ -135,10 +127,6 @@
       pledges: [["مزرعة دجاج بيّاض", "Layer-hen farm", "QAB", 420], ["مصنع أعلاف صغير", "Small feed mill", "IBR", 600], ["مطحنة أعلاف", "Feed grinder", "BID", 250], ["مزرعة دواجن", "Poultry farm", "MUD", 180], ["مزرعة دجاج عائلية", "Family hen farm", "WBK", 40], ["تاجر أعلاف", "Feed trader", "IBR", 300], ["مزرعة بيض", "Egg farm", "DIM", 150], ["مزرعة أبقار", "Dairy farm", "QAB", 90]] },
     { id: "r2", listing: "l2", mat: "marble_chips", wil: "MUD", capacityT: 1500, closeDays: 41, sAr: "محجر رخام أبيض", sEn: "White marble quarry",
       pledges: [["ورشة تيرازو", "Terrazzo workshop", "MUD", 500], ["مصنع بلاط", "Tile plant", "IBR", 1200], ["مقاول تنسيق حدائق", "Landscaping contractor", "QAB", 300], ["مصنع طابوق", "Block plant", "MUD", 900], ["ورشة موزاييك", "Mosaic workshop", "BID", 120], ["مقاول بناء", "Building contractor", "DIM", 400], ["مشتل", "Plant nursery", "IBR", 60], ["ورشة ديكور", "Decor workshop", "WBK", 80]] },
-    { id: "r3", listing: "l3", mat: "palm_fronds", wil: "QAB", capacityT: 300, closeDays: 120, sAr: "مزارع نخيل (تجميع)", sEn: "Palm farms (pooled)",
-      pledges: [["مصنع ألواح سعف", "Frond board plant", "IBR", 700], ["مربي مواشي", "Livestock keeper", "BID", 120], ["ورشة جريد وأثاث", "Frond furniture workshop", "QAB", 150], ["مشتل", "Plant nursery", "MUD", 90], ["مزرعة نخيل", "Palm farm", "WBK", 60], ["مربي إبل", "Camel keeper", "DIM", 110], ["حرفيّة سعفيات", "Frond crafts maker", "IBR", 30], ["مزرعة خضار", "Vegetable farm", "QAB", 75]] },
-    { id: "r4", listing: "l4", mat: "date_pits", wil: "BID", capacityT: 40, closeDays: 18, sAr: "مصنع تعبئة تمور", sEn: "Date packing plant",
-      pledges: [["مصنع أعلاف صغير", "Small feed mill", "IBR", 450], ["محمصة قهوة نوى", "Date-pit coffee roaster", "BID", 120], ["مربي أغنام", "Sheep keeper", "QAB", 160], ["مطحنة", "Grain mill", "MUD", 300], ["مربي ماعز", "Goat keeper", "WBK", 70], ["مزرعة أبقار", "Dairy farm", "DIM", 220], ["تاجر أعلاف", "Feed trader", "IBR", 180], ["مربي دواجن", "Poultry keeper", "BID", 40]] }
   ].map((r) => Object.assign({ demo: true }, r, { pledges: r.pledges.map(([ar, en, w, amount], i) => ({ id: r.id + "b" + (i + 1), ar, en, wil: w, amount })) }));
   const round = (id) => DEMO_ROUNDS.find((r) => r.id === id) || DEMO_ROUNDS[0];
 

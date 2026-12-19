@@ -85,7 +85,6 @@ ind("LMS-FIN", "لا يوجد سعر منشور لناعم الحجر الجير
 ind("OVB", "الردم والتربة الغطائية مادة منخفضة القيمة؛ سعر الركام المكسّر العُماني التاريخي يُعدّ سقفاً.",
   "Overburden and fill are low-value; the historic Omani crushed-aggregate price serves as a ceiling.",
   [ref(aggOm, "ceiling")]);
-ind("WOD-SAW", "لا يوجد سعر منشور موثّق لنشارة الخشب في عُمان؛ النطاق تقدير.", "No verified published price for sawdust in Oman; the band is an estimate.", []);
 
 const FEATURED = ["mudhaibi_projects", "madayn_beah_manifest", "marble_waste_national", "beah_industrial_2025", "export_suspension_2026", "mudhaibi_incentives", "marble_production_annual", "ns_marble_sites_offered", "diesel_price"];
 const featured = FEATURED.filter((id) => item(id));

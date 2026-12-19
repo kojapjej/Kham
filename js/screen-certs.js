@@ -10,10 +10,9 @@
   const USE = {
     marble_white: ["كالسيوم لعلف الدجاج البيّاض", "Calcium for layer-hen feed"], marble_chips: ["حبيبات لبلاط التيرازو", "Grit for terrazzo tiles"],
     crusher_dust: ["بدل جزء من الرمل في خلطة الطابوق", "Part of the sand in the block mix"], cd_waste: ["ردم وطبقة أساس للطرق", "Fill and road sub-base"],
-    palm_fronds: ["غطاء تربة لمزرعة نخيل", "Soil cover for a palm farm"], date_pits: ["جزء من خلطة أعلاف المواشي", "Part of a livestock feed mix"],
-    sawdust: ["فرشة أرضية لحظائر الدواجن", "Bedding for poultry barns"], steel_scrap: ["إعادة صهر داخل عُمان", "Re-melting inside Oman"]
+    steel_scrap: ["إعادة صهر داخل عُمان", "Re-melting inside Oman"]
   };
-  const useOf = (k) => { const u = USE[k] || USE.marble_white; return L(u[0], u[1]); };
+  const useOf = (k) => { const u = USE[k]; return u ? L(u[0], u[1]) : "—"; };
   const today = () => new Date().toISOString().slice(0, 10);
   const permit = (seed) => "BEAH-TP-" + (hash("p" + seed) % 90000 + 10000);
 

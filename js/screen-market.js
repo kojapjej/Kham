@@ -38,7 +38,7 @@
     html() {
       const all = M.listings();
       const tonnes = all.reduce((s, l) => s + l.qty, 0);
-      const stack = ["marble_white", "palm_fronds", "marble_chips"].map((k, i) => `<div class="tile t${i}">${texture(M.mat(k).tex, "hero" + k, 300, 380)}<span>${esc(M.matName(k))}</span></div>`).join("");
+      const stack = ["marble_white", "crusher_dust", "marble_chips"].map((k, i) => `<div class="tile t${i}">${texture(M.mat(k).tex, "hero" + k, 300, 380)}<span>${esc(M.matName(k))}</span></div>`).join("");
       return `<div class="page pg-market">
         <section class="hero wrap" data-tilt-zone aria-labelledby="heroH">
           <div class="hero-bg" aria-hidden="true">${texture("marble", "herobg", 1200, 500)}</div>
