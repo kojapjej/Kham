@@ -1,4 +1,4 @@
-/* Tadweer — page 2: جولة التوزيع كل 6 أشهر. Pick a round, put in an amount, see your share instantly, then try closing the round. */
+/* Tadweer — page 2: جولة التوزيع. Pick a round, put in an amount, see your share instantly, then try closing the round. */
 (function () {
   "use strict";
   const { L, nf, esc, store, texture } = TDL;
@@ -44,7 +44,7 @@
       return `<div class="page pg-rounds">
         <section class="wrap phead3d" data-tilt-zone>
           <p class="eyebrow">${L("مو مزاد · توزيع عادل", "Not an auction · a fair split")}</p>
-          ${U.h3d(L("جولة التوزيع *كل *6 *أشهر", "The *6-month distribution *round").split(" "))}
+          ${U.h3d(L("جولة *التوزيع", "The distribution *round").split(" "))}
           <div class="steps3">${steps.map(([ic, t, d], i) => `<div class="st reveal" style="--d:${i}"><span class="st-n">${U.num(i + 1)}</span>${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
         </section>
 
