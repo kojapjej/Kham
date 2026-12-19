@@ -90,6 +90,40 @@
     { k: "cd_waste", g: "build", tex: "soil", ar: "ركام بناء وهدم", en: "Construction & demolition rubble", newPrice: 4.5, newAr: "ركام طبقة أساس جديد", newEn: "new sub-base aggregate" },
     { k: "steel_scrap", g: "metal", tex: "metal", ar: "حديد وخردة", en: "Steel & scrap", newPrice: null }
   ];
+  /* ---------- published reference prices (found 19 Dec 2026), converted at 1 USD = 0.385 OMR, 1 QAR = 0.106 OMR ----------
+     Where no Omani price is published, the site keeps its own estimate (newPrice above) and says so. */
+  const SRC = {
+    imarc: ["IMARC Group", "https://www.imarcgroup.com/calcium-carbonate-pricing-report", "ديسمبر 2026", "Dec 2026"],
+    usgsStone: ["USGS Mineral Commodity Summaries 2026", "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-stone-crushed.pdf", "2025", "2025"],
+    usgsSand: ["USGS Mineral Commodity Summaries 2026", "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-sand-gravel.pdf", "2025", "2025"],
+    ashghal: ["Ashghal (Qatar), QPMC framework", "https://www.ashghal.gov.qa/en/Services/Pages/AggregatesPrices.aspx?category=2", "أبريل 2022 – الآن", "Apr 2022 – now"],
+    scrapmonster: ["ScrapMonster", "https://www.scrapmonster.com/news/metal-recycling/global-ferrous-scrap-market-november-2026-2026-12-7/100643", "نوفمبر 2026", "Nov 2026"],
+    gccpricing: ["GCC Pricing", "https://www.gccpricing.com/materials?country=Oman", "20 نوفمبر 2026", "20 Nov 2026"]
+  };
+  const PRICE_REFS = {
+    marble_white: [
+      { s: "w", ar: "كربونات الكالسيوم عالمياً", en: "Calcium carbonate, global", v: [31, 173], noteAr: "ماليزيا 81$، الهند 226$، ألمانيا 311$، أمريكا 451$ للطن، حسب الدرجة", noteEn: "Malaysia $81, India $226, Germany $311, USA $451 a tonne, by grade", src: "imarc" }
+    ],
+    marble_chips: [
+      { s: "w", ar: "الحجر المكسّر (متوسط أمريكا)", en: "Crushed stone (US average)", v: [7.1], noteAr: "18.5$ للطن", noteEn: "$18.5 a tonne", src: "usgsStone" },
+      { s: "g", ar: "جابرو مستورد (قطر، سعر رسمي)", en: "Imported gabbro (Qatar, official)", v: [7.1, 9], noteAr: "67–85 ريال قطري للطن", noteEn: "QAR 67–85 a tonne", src: "ashghal" }
+    ],
+    crusher_dust: [
+      { s: "w", ar: "الرمل والحصى للبناء (متوسط أمريكا)", en: "Construction sand & gravel (US average)", v: [5.6], noteAr: "14.5$ للطن", noteEn: "$14.5 a tonne", src: "usgsSand" },
+      { s: "g", ar: "رمل الخرسانة (قطر، سعر رسمي)", en: "Concrete sand (Qatar, official)", v: [1.9, 2.1], noteAr: "18–20 ريال قطري للطن", noteEn: "QAR 18–20 a tonne", src: "ashghal" }
+    ],
+    cd_waste: [
+      { s: "w", ar: "الحجر المكسّر (متوسط أمريكا)", en: "Crushed stone (US average)", v: [7.1], noteAr: "18.5$ للطن", noteEn: "$18.5 a tonne", src: "usgsStone" }
+    ],
+    steel_scrap: [
+      { s: "w", ar: "خردة HMS 1&2 تسليم تركيا", en: "HMS 1&2 scrap, CFR Turkey", v: [153], noteAr: "متوسط 399$ للطن", noteEn: "average $399 a tonne", src: "scrapmonster" },
+      { s: "l", ar: "حديد تسليح جديد في عُمان (للمقارنة)", en: "New rebar in Oman (for comparison)", v: [301], noteAr: "300.95 ر.ع للطن", noteEn: "OMR 300.95 a tonne", src: "gccpricing" }
+    ]
+  };
+  const priceRefs = (k) => (PRICE_REFS[k] || []).map((r) => Object.assign({}, r, { srcName: SRC[r.src][0], url: SRC[r.src][1], date: L(SRC[r.src][2], SRC[r.src][3]) }));
+  /* does any reference row give an Omani (local) price for this material? */
+  const hasLocalRef = (k) => (PRICE_REFS[k] || []).some((r) => r.s === "l");
+
   const mat = (k) => MATS.find((m) => m.k === k) || MATS[0];
   const matName = (k) => L(mat(k).ar, mat(k).en);
 
@@ -152,6 +186,6 @@
   ];
 
   window.TDM = { COMMISSION, COMMISSION_ALT, WIL, wil, wilName, ROADS, km, LOCAL_KM, TRUCK_T, BANDS, trip, SHARE, MIN_DROP, delivery, price,
-    GROUPS, MATS, mat, matName, LEVELS, DEMO_LISTINGS, listings, listing, userListings, addListing,
+    GROUPS, MATS, mat, matName, PRICE_REFS, priceRefs, hasLocalRef, LEVELS, DEMO_LISTINGS, listings, listing, userListings, addListing,
     AVG_KM, DEMO_ROUNDS, round, roundPrice, myPledges, setPledge, purchases, addPurchase, SOURCES };
 })();

@@ -95,6 +95,7 @@
         <div class="cmp-r"><span>${L("من هنا مع النقل والعمولة والمعالجة", "From here with transport, fee and processing")}</span><span class="cbar ours"><i data-fill="${a.ours / max}"></i></span><b>~${U.num(U.pf(a.ours, 1))} ${U.perT()}</b></div>
         ${a.save > 0 ? `<p class="save">${L("توفّر", "You save")} <b>~${U.num(nf(a.save * 100))}%</b> · ${L("تقريباً", "about")} ${U.rial((a.newP - a.ours) * q)} ${L("في الشهر", "a month")}</p>` : `<p class="save no">${L("ما فيه توفير واضح هنا — الأفضل تشتري جديد.", "No clear saving here — buying new is better.")}</p>`}
       </div>` : ""}
+      ${U.priceRef(n.mat)}
       <div class="row">${l.round ? `<a class="btn btn-sm btn-cu" href="#/rounds/${l.round}">${icon("rounds")} ${L("ادخل جولة التوزيع", "Join the round")}</a>` : ""}<a class="btn btn-sm btn-ghost" href="#/">${icon("market")} ${L("شوف السوق", "See the market")}</a></div>
     </div>`;
   }
