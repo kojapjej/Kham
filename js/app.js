@@ -71,7 +71,7 @@
 
   function renderFoot() {
     $("#foot").innerHTML = `<div class="wrap foot-in">
-      <p><b>${BRAND()}</b> · ${L("نموذج أولي لفريق طلابي في شمال الشرقية، وليس موقعاً رسمياً لأي جهة.", "A student team prototype in North Al Sharqiyah, not an official site of any entity.")} ${U.demoTag()} = ${L("بيانات للعرض", "demo data")}</p>
+      <p><b>${BRAND()}</b> · ${L("نموذج أولي لفريق طلابي في شمال الشرقية، وليس موقعاً رسمياً لأي جهة.", "A student team prototype in North Al Sharqiyah, not an official site of any entity.")} ${L("صور المواد توضيحية مولّدة بالذكاء الاصطناعي.", "Material photos are AI-generated illustrations.")} ${U.demoTag()} = ${L("بيانات للعرض", "demo data")}</p>
       <p>${icon("leaf")} ${L("المشغّل اليوم فريقنا، والهدف إن الحكومة تتبنّى المنصة مستقبلاً.", "Today the operator is our team; the goal is for the government to adopt the platform later.")} · ${U.commissionNote()} · <button type="button" class="linkbtn" data-reset>${L("مسح بيانات العرض", "Clear demo data")}</button></p></div>`;
   }
 
