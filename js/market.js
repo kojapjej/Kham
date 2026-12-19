@@ -1,4 +1,4 @@
-/* Tadweer — the data model for "تدوير صناعي": a retail market for leftover raw materials in North Al Sharqiyah.
+/* Kham — the data model for "خام": a retail market for leftover raw materials in North Al Sharqiyah.
    Plain data + small helpers, no DOM. Everything marked demo:true is an example (shown with the tag "مثال").
 
    Price the buyer pays = material price + transport + operator commission (COMMISSION, proposed). */
