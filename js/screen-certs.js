@@ -12,7 +12,7 @@
     crusher_dust: ["بدل جزء من الرمل في خلطة الطابوق", "Part of the sand in the block mix"], cd_waste: ["ردم وطبقة أساس للطرق", "Fill and road sub-base"],
     steel_scrap: ["إعادة صهر داخل عُمان", "Re-melting inside Oman"]
   };
-  const useOf = (k) => { const u = USE[k] || USE.marble_white; return L(u[0], u[1]); };
+  const useOf = (k) => { const u = USE[k]; return u ? L(u[0], u[1]) : "—"; };
   const today = () => new Date().toISOString().slice(0, 10);
   const permit = (seed) => "BEAH-TP-" + (hash("p" + seed) % 90000 + 10000);
 
