@@ -1,5 +1,5 @@
 /* Tadweer — cache-first service worker for local files */
-const CACHE = "kham-v8-home";
+const CACHE = "kham-v9-advisor";
 const IMGS = ["powder", "slab", "dust", "soil", "metal"].flatMap((t) => [0, 1, 2, 3, 4].map((n) => "./img/mat/" + t + "-" + n + ".webp"));
 const ASSETS = [...IMGS, "./", "./index.html", "./css/app.css", "./css/retail.css",
   "./js/lib.js", "./js/rounds.js", "./js/market.js", "./js/ui.js", "./js/app.js",
