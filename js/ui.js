@@ -155,6 +155,19 @@
 
   const fmtDate = (ms) => { try { return new Date(ms).toLocaleDateString(L("ar-OM", "en-GB"), { year: "numeric", month: "long", day: "numeric", numberingSystem: "latn" }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } };
 
-  window.TDU = { pf, num, rial, perT, qty, qtyPlain, pct, demoTag, propTag, estTag, level, commissionNote, equation, h3d, wilOptions, matOptions,
+
+  /* reference prices for a material: global / Gulf / Omani rows with sources, then the site's own estimate */
+  function priceRef(k) {
+    const M = TDM, rows = M.priceRefs(k), m = M.mat(k);
+    const scope = { w: L("عالمي", "Global"), g: L("خليجي", "Gulf"), l: L("عُمان", "Oman") };
+    const f = (x) => pf(x, x >= 20 ? 0 : 1);
+    const val = (v) => v.length > 1 ? num(`${f(v[0])}–${f(v[1])}`) : `≈${num(f(v[0]))}`;
+    return `<details class="pref"><summary>${L("مرجع الأسعار: عالمي ومحلي", "Reference prices: global and local")}</summary>
+      <ul>${rows.map((r) => `<li><span class="pref-s pref-${r.s}">${scope[r.s]}</span><span class="pref-n">${esc(L(r.ar, r.en))}<small>${esc(L(r.noteAr, r.noteEn))} · <a href="${r.url}" target="_blank" rel="noopener">${esc(r.srcName)}</a>${L("، ", ", ")}${esc(r.date)}</small></span><b>${val(r.v)} ${perT()}</b></li>`).join("")}
+      ${M.hasLocalRef(k) ? "" : `<li><span class="pref-s pref-l">${scope.l}</span><span class="pref-n">${L("سعر المادة الجديدة في عُمان", "New material price in Oman")}<small><span class="tag tag-demo">${L("تقديري", "Estimate")}</span> ${L("لا يوجد سعر منشور، فنستخدم تقديرنا", "No published price, so we use our estimate")}${m.newAr ? ` (${esc(L(m.newAr, m.newEn))})` : ""}</small></span><b>${m.newPrice ? `~${num(f(m.newPrice))} ${perT()}` : "—"}</b></li>`}</ul>
+      <p class="xs muted mb0">${L("أسعار مرجعية للمقارنة وتتغيّر. حُوّلت بسعر 1 دولار = 0.385 ر.ع و1 ريال قطري = 0.106 ر.ع.", "Reference prices for comparison; they change. Converted at 1 USD = 0.385 OMR and 1 QAR = 0.106 OMR.")}</p>
+    </details>`;
+  }
+  window.TDU = { priceRef, pf, num, rial, perT, qty, qtyPlain, pct, demoTag, propTag, estTag, level, commissionNote, equation, h3d, wilOptions, matOptions,
     reduced, finePointer, tilt, rails, countUps, fillBars, reveal, qr, ref, printPage, fmtDate };
 })();

@@ -70,7 +70,7 @@
       ],
       caveatAr: "تربة شمال الشرقية أغلبها جيرية قلوية أصلاً، فما ننصح بإضافة بودرة الرخام للتربة إلا إذا أثبت فحص الحموضة (pH) إنها حامضية.", caveatEn: "Most soil in North Al Sharqiyah is already calcareous and alkaline, so we don't advise adding marble powder unless a pH test shows the soil is acidic." },
     { k: "metal", ar: "ورشة حدادة", en: "Metal workshop", kw: ["حداده", "حداد", "لحام", "خرده", "سكراب", "ابواب", "شبابيك", "steel", "weld", "scrap", "metal", "smith"], qty: 2,
-      need: [{ mat: "steel_scrap", proc: [10, "فرز حسب السماكة وقص وتنظيف الصدأ", "sorting by thickness, cutting and rust cleaning"], whyAr: "قطع الحديد الزايدة من الورش تكفي للأعمال الصغيرة: حوامل وبوابات ومظلات.", whyEn: "Leftover steel from workshops is enough for small jobs: brackets, gates and shades.", newPrice: 250, newAr: "حديد جديد مقطّع (تقدير)", newEn: "new cut steel (estimate)" }],
+      need: [{ mat: "steel_scrap", proc: [10, "فرز حسب السماكة وقص وتنظيف الصدأ", "sorting by thickness, cutting and rust cleaning"], whyAr: "قطع الحديد الزايدة من الورش تكفي للأعمال الصغيرة: حوامل وبوابات ومظلات.", whyEn: "Leftover steel from workshops is enough for small jobs: brackets, gates and shades.", newPrice: 301, newAr: "حديد تسليح جديد في عُمان (GCC Pricing، نوفمبر 2026)", newEn: "new rebar in Oman (GCC Pricing, Nov 2026)" }],
       caveatAr: "الخردة ما تستخدم في الأعمال الإنشائية أو حديد التسليح. افحص السماكة والصدأ قبل الشراء.", caveatEn: "Scrap is never for structural work or rebar. Check thickness and rust before buying." },
   ];
   /* market material → reverse-market material, for «انشر طلب» */
@@ -152,6 +152,7 @@
         <div class="cmp-r"><span>${L("أوفر عرض مع النقل والعمولة والمعالجة", "Best offer with transport, fee and processing")}</span><span class="cbar ours"><i data-fill="${a.ours / max}"></i></span><b>~${U.num(U.pf(a.ours, 1))} ${U.perT()}</b></div>
         ${a.save > 0 ? `<p class="save">${L("توفّر", "You save")} <b>~${U.num(nf(a.save * 100))}%</b> · ${L("تقريباً", "about")} ${U.rial((a.newP - a.ours) * q)} ${L("في الشهر", "a month")}</p>` : `<p class="save no">${L("ما فيه توفير واضح هنا — الأفضل تشتري جديد.", "No clear saving here — buying new is better.")}</p>`}
       </div>` : ""}
+      ${U.priceRef(n.mat)}
       <div class="row">
         <a class="btn btn-sm btn-ghost" href="${routeLink(l.wil, w)}">${icon("pin")} ${L("شوف الطريق على الخريطة", "See the route on the map")}</a>
         ${rq ? `<a class="btn btn-sm btn-ghost" href="${rq}">${icon("send")} ${L("انشر طلب في السوق العكسي", "Post on the reverse market")}</a>` : ""}
