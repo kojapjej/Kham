@@ -105,9 +105,7 @@
       return `<div class="page pg-adv">
         <section class="wrap adv">
           <div class="adv-intro" data-tilt-zone>
-            <p class="eyebrow">${L("يشتغل بدون إنترنت", "Works offline")}</p>
             ${U.h3d(L("المستشار *الذكي", "The smart *advisor").split(" "))}
-            <p class="lead">${L("قل له وش شغلك، وكم تحتاج بالشهر، ووين أنت. يقول لك وش يناسبك من المعروض، وكم توفّر.", "Tell it what you do, how much you need a month, and where you are. It tells you what fits from the listings, and how much you save.")}</p>
             <div class="adv-ex"><small>${L("جرّب تكتب:", "Try typing:")}</small>${ex.map((e) => `<button type="button" class="chip chip-ex" data-ex="${esc(e)}">${esc(e)}</button>`).join("")}</div>
             <p class="honest">${icon("shield")} ${L("المستشار في هذا النموذج مبني على قواعد وأرقام تقديرية.", "In this prototype the advisor is built on rules and estimated numbers.")}</p>
           </div>

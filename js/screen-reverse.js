@@ -55,9 +55,7 @@
       ];
       return `<div class="page pg-rx">
         <section class="wrap phead3d rx-head" data-tilt-zone>
-          <p class="eyebrow">${L("السوق العكسي · المشتري يبدأ", "Reverse market · the buyer goes first")}</p>
           ${U.h3d(L("طلبات *الشراء", "Purchase *requests").split(" "))}
-          <p class="lead">${L("بدل ما يعرض المورّد مادته وينتظر، المصنع ينشر حاجته أولاً. هكذا نعرف الطلب الحقيقي في السوق قبل توفير المادة.", "Instead of a supplier listing and waiting, the factory posts its need first. We learn the real demand before the material is moved.")}</p>
           <div class="steps3">${steps.map(([ic, t, d], i) => `<div class="st reveal" style="--d:${i}"><span class="st-n">${U.num(i + 1)}</span>${icon(ic)}<div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
           <div class="rx-bar">
             <div class="hstats rx-stats">
@@ -129,7 +127,7 @@
         <tr><th>${L("حالة الطلب", "Status")}</th><td>${statusChip(q)} <span class="xs muted">${q.status === "open" ? daysTxt(q.days) : ""}</span></td></tr>
       </tbody></table>
       <h3 class="rx-h3">${L("عروض الموردين", "Supplier offers")} <span class="muted">(${U.num(q.offers.length)})</span></h3>
-      ${offers.length ? `<ol class="rx-ofs">${offers.map(offerRow).join("")}</ol>` : `<p class="muted">${L("لا توجد عروض بعد. جرّب تقديم عرض كمورّد بالأسفل.", "No offers yet. Try sending one as a supplier below.")}</p>`}
+      ${offers.length ? `<ol class="rx-ofs">${offers.map(offerRow).join("")}</ol>` : ``}
       <p class="xs muted">${L("السعر الواصل = سعر المادة + النقل + عمولة المشغّل. النقل تقديري حسب المسافة بين الولايات.", "Delivered = material + transport + operator fee. Transport is estimated from the distance between wilayat.")}</p>
       ${q.status === "open" ? `<details class="rx-offer-form"><summary>${icon("factory")} ${L("أنا مورّد: قدّم عرضاً على هذا الطلب", "I'm a supplier: send an offer")}</summary>
         <form id="ofForm" class="rx-form" novalidate>
@@ -178,7 +176,6 @@
   /* ---------- post a new request (buyer) ---------- */
   function postForm() {
     sheet(`<h2 class="sh-t">${L("انشر طلب شراء", "Post a purchase request")}</h2>
-      <p class="muted">${L("اكتب احتياجك، وتصلك عروض الكسارات والمحاجر. يُحفظ في هذا المتصفح فقط.", "Describe your need and crushers and quarries will send offers. Saved in this browser only.")}</p>
       <form id="rqForm" class="rx-form" novalidate>
         <div class="rx-f2">
           <div class="field"><label for="rqBuyer">${L("نوع منشأتك", "Your facility")}</label><select id="rqBuyer" class="inp">${["مصنع إنترلوك|Interlock factory", "مصنع بلوك|Block factory", "مصنع خرسانة جاهزة|Ready-mix plant", "ورشة ديكور|Decor workshop", "مشروع تنسيق حدائق|Landscaping project", "مصنع دهانات ومعاجين|Paint & putty plant"].map((s) => { const [a, e] = s.split("|"); return `<option value="${esc(s)}">${esc(L(a, e))}</option>`; }).join("")}</select></div>

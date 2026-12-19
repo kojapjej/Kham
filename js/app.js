@@ -41,7 +41,7 @@
     { k: "map", ar: "خريطة الترابط", en: "Link map", sar: "الخريطة", sen: "Map", ic: "pin", t: ["خريطة الترابط الصناعي", "Industrial link map"] },
     { k: "dashboard", ar: "المؤشرات", en: "Dashboard", sar: "المؤشرات", sen: "Stats", ic: "chart", t: ["لوحة مؤشرات المحافظة", "Governorate dashboard"] },
     { k: "", ar: "السوق", en: "Market", ic: "market", t: ["سوق بالتجزئة", "Retail market"] },
-    { k: "rounds", ar: "جولة التوزيع", en: "6-month round", sar: "الجولة", sen: "Round", ic: "rounds", t: ["جولة التوزيع كل 6 أشهر", "The 6-month distribution round"] },
+    { k: "rounds", ar: "جولة التوزيع", en: "Distribution round", sar: "الجولة", sen: "Round", ic: "rounds", t: ["جولة التوزيع", "The distribution round"] },
     { k: "advisor", ar: "المستشار الذكي", en: "Smart advisor", sar: "المستشار", sen: "Advisor", ic: "advisor", t: ["المستشار الذكي", "Smart advisor"] },
     { k: "certificates", ar: "الشهادات", en: "Certificates", sen: "Certs", ic: "cert", t: ["الشهادات", "Certificates"] }
   ];

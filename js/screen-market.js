@@ -17,7 +17,7 @@
     const p1 = M.price(l, 1, w);
     const small = l.unit === "bag" ? M.price(l, l.bagKg / 1000, w) : null;
     return `<button type="button" class="lc reveal" style="--d:${i}" data-open="${esc(l.id)}" aria-label="${esc(L(m.ar, m.en))} — ${esc(M.wilName(l.wil))}">
-      <span class="lc-art">${texture(m.tex, l.id, 360, 220)}<span class="lc-tags">${l.demo ? U.demoTag() : `<span class="tag tag-mine">${L("عرضك", "Yours")}</span>`}${U.level(l.level)}</span>${l.round ? `<span class="lc-round">${icon("rounds")} ${L("في جولة 6 أشهر", "In a 6-month round")}</span>` : ""}</span>
+      <span class="lc-art">${texture(m.tex, l.id, 360, 220)}<span class="lc-tags">${l.demo ? U.demoTag() : `<span class="tag tag-mine">${L("عرضك", "Yours")}</span>`}${U.level(l.level)}</span>${l.round ? `<span class="lc-round">${icon("rounds")} ${L("في جولة التوزيع", "In a round")}</span>` : ""}</span>
       <span class="lc-bd">
         <span class="lc-name">${esc(L(m.ar, m.en))}</span>
         <span class="lc-src">${icon("pin")} ${esc(L(l.sAr || "", l.sEn || l.sAr || ""))} · ${esc(M.wilName(l.wil))}</span>
@@ -43,9 +43,7 @@
         <section class="hero wrap" data-tilt-zone aria-labelledby="heroH">
           <div class="hero-bg" aria-hidden="true">${texture("marble", "herobg", 1200, 500)}</div>
           <div class="hero-txt">
-            <p class="eyebrow">${L("سوق بالتجزئة · شمال الشرقية", "Retail market · North Al Sharqiyah")}</p>
             <div id="heroH">${U.h3d(L("مواد خام متبقية، *بالكيس أو بالطن", "Leftover raw materials, *by the bag or tonne").split(" "))}</div>
-            <p class="lead">${L("مصانع ومحاجر شمال الشرقية تعرض اللي زاد عندها. تشتري كمية صغيرة، ونوصّلها لك مع غيرك في نفس الشاحنة.", "Factories and quarries in North Al Sharqiyah list what they have left. Buy a small amount and we deliver it with others on the same truck.")}</p>
             <div class="row hero-cta"><a class="btn btn-cu" href="#offers" data-scroll>${icon("bag")} ${L("شوف العروض", "See listings")}</a><button type="button" class="btn btn-ghost" data-sell>${icon("factory")} ${L("عندك مادة؟ اعرضها", "Have material? List it")}</button></div>
             <div class="hstats">
               <div><b data-count="${all.length}">0</b><span>${L("عرض", "listings")}</span></div>
@@ -59,7 +57,7 @@
 
         <section class="wrap offers" id="offers" aria-labelledby="offH">
           <div class="sec-h">
-            <div><h2 id="offH" class="h2">${L("وش معروض الحين", "On offer now")}</h2><p class="muted">${L("اسحب يمين ويسار. اضغط أي عرض تشوف السعر بالتفصيل.", "Swipe sideways. Tap any listing for the full price.")}</p></div>
+            <div><h2 id="offH" class="h2">${L("وش معروض الحين", "On offer now")}</h2></div>
             <label class="me-pick">${icon("pin")}<span>${L("أنا في", "I'm in")}</span><select id="meWil" aria-label="${L("ولايتك", "Your wilayat")}">${U.wilOptions(me())}</select></label>
           </div>
           <div class="chips" role="group" aria-label="${L("نوع المادة", "Material type")}">
@@ -75,9 +73,8 @@
         <section class="wrap how reveal" aria-labelledby="howH">
           <div class="how-card">
             <div class="how-t"><h2 id="howH" class="h2">${L("كيف نحسب السعر؟", "How is the price made?")}</h2>
-              <p>${L("نفس المعادلة في كل مكان بالموقع. ما فيه رسوم مخفية.", "The same equation everywhere on the site. No hidden fees.")}</p>
               <p class="xs">${U.commissionNote()} ${U.estTag()}</p></div>
-            <div class="how-eq">${(() => { const l = M.listing("l1"); const b = M.price(l, 1, me()); return U.equation(b) + `<p class="xs muted mt1">${L("مثال: 1 طن", "Example: 1 t of")} ${esc(M.matName(l.mat))} ${L("واصل إلى", "delivered to")} ${esc(M.wilName(me()))}. ${L("الكميات الصغيرة تركب شاحنة مشتركة، فتدفع نصيبك من النقلة فقط.", "Small amounts ride a shared truck, so you pay only your share of the trip.")}</p>`; })()}</div>
+            <div class="how-eq">${(() => { const l = M.listing("l1"); const b = M.price(l, 1, me()); return U.equation(b); })()}</div>
           </div>
         </section>
       </div>`;
@@ -141,7 +138,6 @@
           const pu = M.addPurchase({ listing: l.id, mat: l.mat, from: l.wil, to, kg, total: p.total, sAr: l.sAr, sEn: l.sEn });
           b.innerHTML = `<div class="done">${icon("check", "big")}<h2 class="sh-t">${L("تم الطلب", "Order placed")} ${U.demoTag()}</h2>
             <p>${U.qty(kg)} ${esc(M.matName(l.mat))} ${L("إلى", "to")} ${esc(M.wilName(to))} — ${L("الإجمالي", "total")} ${U.rial(p.total, 2)}.</p>
-            <p class="muted small">${L("المشغّل يجمع طلبك مع طلبات قريبة في نفس الشاحنة، ويرسل لك موعد التوصيل.", "The operator groups your order with nearby ones on the same truck and sends you a delivery time.")}</p>
             <div class="row"><a class="btn btn-cu" href="#/certificates/buyer/${pu.id}">${icon("cert")} ${L("أنشئ شهادة الاستلام", "Make a receipt certificate")}</a><button type="button" class="btn btn-ghost" data-close>${L("تمام", "Done")}</button></div></div>`;
           toast(L("تم الطلب (مثال)", "Order placed (demo)"));
         }
@@ -153,7 +149,6 @@
   /* ---------- "list your material" sheet (factories and merchants) ---------- */
   function openSell() {
     sheet(`<h2 class="sh-t">${L("اعرض المادة اللي زادت عندك", "List your leftover material")}</h2>
-      <p class="muted small">${L("العرض مجاني. نزورك ونتأكد من المادة، وبعدها يظهر للمشترين.", "Listing is free. We visit and check the material, then buyers see it.")}</p>
       <form id="sellF" class="sh-form" novalidate>
         <div class="field"><label for="sfMat">${L("المادة", "Material")}</label><select class="inp" id="sfMat">${U.matOptions("marble_chips")}</select></div>
         <div class="field"><label for="sfWil">${L("الولاية", "Wilayat")}</label><select class="inp" id="sfWil">${U.wilOptions("MUD")}</select></div>
