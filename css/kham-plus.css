@@ -235,3 +235,30 @@ html[dir="rtl"] .mp-peek .ic { transform: scaleX(-1); }
   .rx-filters .chip, .kx-filter .chip, .mp-tgs .chip, .mp-base button, .mp-list summary, .rx-of .btn, .kx-sec .btn-sm { min-height: 44px; }
   .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
 }
+
+/* ---------- الرئيسية (home hero) ---------- */
+.hm-hero { position: relative; isolation: isolate; min-height: calc(100svh - 72px - var(--tabbar-h)); display: flex; align-items: center; overflow: hidden; margin-top: -8px; background: #1E2227; }
+.hm-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hm-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgba(20,22,26,.55) 0%, rgba(20,22,26,.2) 55%, rgba(20,22,26,.05) 100%), linear-gradient(to top, rgba(20,22,26,.45), transparent 40%); }
+html[dir="ltr"] .hm-shade { background: linear-gradient(to right, rgba(20,22,26,.55) 0%, rgba(20,22,26,.2) 55%, rgba(20,22,26,.05) 100%), linear-gradient(to top, rgba(20,22,26,.45), transparent 40%); }
+.hm-in { width: 100%; padding-block: 48px; }
+.hm-card { max-width: 560px; padding: 36px 36px 32px; border-radius: var(--r-xl); color: #FBFAF7;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 24px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25);
+  animation: hmIn .9s var(--ease) both .15s; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hm-card { background: rgba(30,34,39,.72); } }
+.hm-kicker { display: inline-block; font-size: .85rem; letter-spacing: .02em; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); }
+.hm-title { font-family: var(--serif); font-weight: 700; font-size: clamp(2.3rem, 5.2vw, 4rem); line-height: 1.15; margin: 18px 0 14px; text-wrap: balance; text-shadow: 0 2px 18px rgba(0,0,0,.25); }
+.hm-title em { font-style: normal; color: var(--copper-l); }
+.hm-lead { font-size: clamp(1rem, 1.4vw, 1.12rem); line-height: 1.85; color: rgba(251,250,247,.92); margin: 0 0 24px; max-width: 46ch; }
+.hm-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.hm-cta .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.hm-cta .btn .ic { width: 20px; height: 20px; }
+.hm-ghost { color: #FBFAF7; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4); }
+.hm-ghost:hover { background: rgba(255,255,255,.22); }
+.hm-cta .btn:focus-visible { outline: 3px solid var(--copper-l); outline-offset: 3px; }
+@keyframes hmIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) { .hm-hero { align-items: flex-end; } .hm-card { padding: 26px 22px 22px; } .hm-in { padding-block: 24px; } }
+@media (prefers-reduced-motion: reduce) { .hm-card { animation: none; } }
+@media (max-width: 1500px) { .brand-txt small { display: none; } }

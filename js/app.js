@@ -1,4 +1,4 @@
-/* Kham — app shell: hash router (4 pages + redirects from old routes), page transitions, navigation (top bar + mobile tab bar), bottom sheet, toast */
+/* Kham — app shell: hash router (home + pages + redirects from old routes), page transitions, navigation (top bar + mobile tab bar), bottom sheet, toast */
 (function () {
   "use strict";
   const { L, store } = TDL;
@@ -31,12 +31,14 @@
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     warn: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.5"/>',
+    home: '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'
   };
   const icon = (n, cls) => `<svg viewBox="0 0 24 24" class="ic ${cls || ""}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n] || ""}</svg>`;
 
   /* pages in nav order: the three new ones (reverse market, map, dashboard) first, then the original four */
   const ROUTES = [
+    { k: "home", ar: "الرئيسية", en: "Home", ic: "home", t: ["الرئيسية", "Home"] },
     { k: "requests", ar: "السوق العكسي", en: "Reverse market", sar: "الطلبات", sen: "Requests", ic: "send", t: ["السوق العكسي — طلبات الشراء", "Reverse market — purchase requests"] },
     { k: "map", ar: "خريطة الترابط", en: "Link map", sar: "الخريطة", sen: "Map", ic: "pin", t: ["خريطة الترابط الصناعي", "Industrial link map"] },
     { k: "dashboard", ar: "المؤشرات", en: "Dashboard", sar: "المؤشرات", sen: "Stats", ic: "chart", t: ["لوحة مؤشرات المحافظة", "Governorate dashboard"] },
@@ -60,7 +62,7 @@
 
   function renderNav(cur) {
     $("#mainnav").innerHTML = ROUTES.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}"${r.k === cur ? ' aria-current="page"' : ""}>${icon(r.ic)}<span>${L(r.ar, r.en)}</span></a>`).join("");
-    $("#tabbar").innerHTML = ROUTES.map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}"${r.k === cur ? ' aria-current="page"' : ""}>${icon(r.ic)}<span>${L(r.sar || r.ar, r.sen || r.en)}</span></a>`).join("");
+    $("#tabbar").innerHTML = ROUTES.filter((r) => r.k !== "home").map((r) => `<a href="#/${r.k}" class="${r.k === cur ? "on" : ""}"${r.k === cur ? ' aria-current="page"' : ""}>${icon(r.ic)}<span>${L(r.sar || r.ar, r.sen || r.en)}</span></a>`).join("");
     $("#langBtn").textContent = TDL.isEn() ? "عربي" : "EN";
     $("#langBtn").setAttribute("aria-label", TDL.isEn() ? "التبديل إلى العربية" : "Switch to English");
     $$("[data-i]").forEach((el) => { const d = { brand: ["خام", "Kham"], brandSub: ["سوق · شمال الشرقية", "Market · N. Al Sharqiyah"] }[el.getAttribute("data-i")]; if (d) el.textContent = L(d[0], d[1]); });
@@ -92,6 +94,7 @@
 
   function render(opts) {
     let r = route();
+    if (!location.hash && opts && opts.first) { try { history.replaceState(null, "", "#/home"); } catch (e) {} r = { name: "home", params: [] }; }
     if (!KNOWN.includes(r.name)) {
       const to = NEAR[r.name] || "";
       try { history.replaceState(null, "", "#/" + to); } catch (e) { /* sandboxed iframe: keep the old hash, still render the target */ }
@@ -200,6 +203,6 @@
     document.documentElement.lang = TDS.lang;
     document.documentElement.dir = TDS.lang === "en" ? "ltr" : "rtl";
     renderFoot();
-    render({ instant: true });
+    render({ instant: true, first: true });
   });
 })();
