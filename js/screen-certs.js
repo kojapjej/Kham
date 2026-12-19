@@ -1,4 +1,4 @@
-/* Tadweer — page 4: الشهادات. Two printable certificates, filled from a form or from a completed round / purchase:
+/* Kham — page 4: الشهادات. Two printable certificates, filled from a form or from a completed round / purchase:
    - شهادة تخلّص (for the selling factory)   - شهادة استلام واستخدام (for the buyer) */
 (function () {
   "use strict";
@@ -62,15 +62,15 @@
     return `<article class="cert" aria-label="${seller ? L("شهادة تخلّص", "Disposal certificate") : L("شهادة استلام", "Receipt certificate")}">
       <div class="cert-wm" aria-hidden="true">${texture("marble", "cert" + type, 800, 560)}</div>
       <div class="cert-in">
-        <header class="cert-top"><span class="cert-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1E2227"/><path d="M11 25.5 20 11l9 14.5" fill="none" stroke="#F3F0EA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 29h11" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="21.5" r="2.4" fill="#B8742A"/></svg><span><b>${L("تدوير صناعي", "Tadweer")}</b><small>${L("شمال الشرقية · سلطنة عُمان", "North Al Sharqiyah · Oman")}</small></span></span><span class="cert-no" dir="ltr">${refNo}</span></header>
+        <header class="cert-top"><span class="cert-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1E2227"/><path d="M11 25.5 20 11l9 14.5" fill="none" stroke="#F3F0EA" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.5 29h11" stroke="#B8742A" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="21.5" r="2.4" fill="#B8742A"/></svg><span><b>${L("خام", "Kham")}</b><small>${L("شمال الشرقية · سلطنة عُمان", "North Al Sharqiyah · Oman")}</small></span></span><span class="cert-no" dir="ltr">${refNo}</span></header>
         <p class="cert-kicker">${seller ? L("للمصنع البائع", "For the selling factory") : L("للمشتري · للمستثمرين وتقارير الاستدامة والمحتوى المحلي", "For the buyer · for investors, ESG and local-content reports")}</p>
         <h2 class="cert-title">${seller ? L("شهادة تخلّص من مواد خام متبقية", "Certificate of Disposal of Leftover Raw Materials") : L("شهادة استلام واستخدام مواد خام متبقية", "Certificate of Receipt and Use of Leftover Raw Materials")}</h2>
         <p class="cert-body">${body}</p>
         <dl class="cert-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <footer class="cert-foot">
           <div class="cert-qr">${U.qr(refNo, 92)}<small>${L("رمز تحقق تجريبي", "Demo verification code")}</small></div>
-          <div class="cert-sign"><span>${L("المشغّل", "Operator")}</span><i></i><small>${L("فريق تدوير صناعي", "Tadweer team")}</small></div>
-          <div class="cert-seal" aria-hidden="true"><span>${L("تدوير", "TADWEER")}</span></div>
+          <div class="cert-sign"><span>${L("المشغّل", "Operator")}</span><i></i><small>${L("فريق خام", "Kham team")}</small></div>
+          <div class="cert-seal" aria-hidden="true"><span>${L("خام", "KHAM")}</span></div>
         </footer>
         <p class="cert-note">${L("نموذج تجريبي من مشروع طلابي — ليست وثيقة رسمية.", "A demo from a student project — not an official document.")}</p>
       </div>
