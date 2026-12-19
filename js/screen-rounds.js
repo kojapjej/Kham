@@ -27,7 +27,7 @@
     return `<button type="button" class="rc${sel ? " on" : ""}" data-round="${r.id}" aria-pressed="${sel}">
       <span class="rc-art">${texture(m.tex, r.id, 320, 140)}</span>
       <span class="rc-bd"><span class="rc-n">${esc(L(m.ar, m.en))}</span>
-      <span class="rc-q">${U.num(nf(r.capacityT))} ${L("طن لـ 6 أشهر", "t for 6 months")} ${U.demoTag()}</span>
+      <span class="rc-q">${U.num(nf(r.capacityT))} ${L("طن", "t")} ${U.demoTag()}</span>
       <span class="bar" aria-hidden="true"><i data-fill="${Math.min(1, fill)}"></i></span>
       <span class="rc-f"><span>${U.pct(fill)} ${L("محجوز", "requested")}</span><span>${icon("rounds")} ${leftTxt(r)}</span></span></span>
     </button>`;
@@ -37,7 +37,7 @@
     html(params) {
       const sel = M.DEMO_ROUNDS.find((r) => r.id === params[0]) || M.DEMO_ROUNDS[0];
       const steps = [
-        ["factory", L("المصنع يحط كمية 6 أشهر", "The factory puts in 6 months of output"), L("مرة وحدة، بسعر واحد للطن واصل.", "Once, at one delivered price per tonne.")],
+        ["factory", L("المصنع يحط الكمية", "The factory puts in the quantity"), L("مرة وحدة، بسعر واحد للطن واصل.", "Once, at one delivered price per tonne.")],
         ["coin", L("أنت تحط مبلغ — من 10 ر.ع", "You put in an amount — from 10 OMR"), L("مو لازم تاخذ 20 طن. خذ على قد فلوسك.", "No need to take 20 t. Take what your money buys.")],
         ["split", L("كل واحد ياخذ حسب مبلغه", "Everyone gets a share by amount"), L("لو الطلب أكثر من الكمية، ننقص الكل بنفس النسبة ونرجّع الباقي.", "If demand is above the quantity, everyone is scaled by the same ratio and the rest is refunded.")]
       ];
