@@ -110,9 +110,7 @@
       const lr = store.get("td_lastround", null), pu = M.purchases()[0];
       return `<div class="page pg-certs">
         <section class="wrap cert-head" data-tilt-zone>
-          <p class="eyebrow">${L("قابلة للطباعة", "Printable")}</p>
           ${U.h3d(L("الشهادات", "Certificates").split(" "))}
-          <p class="lead">${L("كل عملية في المنصة تطلع لها شهادة: للمصنع اللي تخلّص من المادة، وللمشتري اللي استلمها واستخدمها.", "Every deal on the platform gets a certificate: for the factory that disposed of the material, and for the buyer who received and used it.")}</p>
         </section>
         <section class="wrap cert-wrap">
           <div class="cert-side no-print">
@@ -128,7 +126,6 @@
                 <button type="button" class="btn btn-cu" id="cGen">${icon("spark")} ${L("أنشئ الشهادة", "Generate certificate")}</button>
                 <button type="button" class="btn btn-dark" id="cPrint">${icon("print")} ${L("اطبع", "Print")}</button>
               </div>
-              <p class="xs muted mb0">${L("الطباعة تطلع الشهادة وحدها. تقدر تحفظها PDF من نافذة الطباعة.", "Printing shows only the certificate. You can save it as PDF from the print dialog.")}</p>
             </div>
           </div>
           <div class="cert-stage" id="certOut" aria-live="polite">${cert(type, d)}</div>

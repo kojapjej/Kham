@@ -70,12 +70,10 @@
         <div class="card-xl">
           <div class="kx-h"><h3>${L("المواد المتاحة حسب الولاية", "Available material by wilayat")}</h3>${virt()}</div>
           ${bars("available", w)}
-          <p class="xs muted mb0">${L("طن · سناو محسوبة مع المضيبي", "tonnes · Sinaw counted with Al Mudhaibi")}</p>
         </div>
         <div class="card-xl">
           <div class="kx-h"><h3>${L("المواد المعاد استخدامها حسب الولاية", "Material reused by wilayat")}</h3>${virt()}</div>
           ${bars("reused", w)}
-          <p class="xs muted mb0">${L("طن · تزيد مع كل صفقة تُختار في السوق العكسي", "tonnes · goes up with each deal chosen in the reverse market")}</p>
         </div>
       </section>
       <section class="wrap kx-sec kx-two">
@@ -103,9 +101,7 @@
       const w = wsel();
       return `<div class="page pg-kx">
         <section class="wrap phead3d kx-head" data-tilt-zone>
-          <p class="eyebrow">${L("لوحة مؤشرات المحافظة", "Governorate dashboard")}</p>
           ${U.h3d(L("شمال الشرقية *بالأرقام", "North Al Sharqiyah *in numbers").split(" "))}
-          <p class="lead">${L("حجم النشاط الصناعي والاقتصادي المسجّل في منصة خام، مع تصفية حسب الولاية.", "The industrial and economic activity recorded on KHAM, filtered by wilayat.")}</p>
           <div class="chips chips-s kx-filter" role="group" aria-label="${L("تصفية حسب الولاية", "Filter by wilayat")}">
             ${[["", L("كل الولايات", "All wilayat")]].concat(ORDER.map((k) => [k, M.wilName(k)])).map(([k, t]) => `<button type="button" class="chip${w === k ? " on" : ""}" data-w="${k}" aria-pressed="${w === k}">${esc(t)}</button>`).join("")}
           </div>

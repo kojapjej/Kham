@@ -42,7 +42,6 @@
   function defaultInfo() {
     return `<div class="mp-info-def">
       <h3>${tr("مخلفات منشأة = مورد لمنشأة أخرى", "One site's leftovers = another's input")}</h3>
-      <p class="muted small">${tr("اضغط أي منشأة على الخريطة لترى ما يمكن أن تعرضه أو تطلبه، ومن أقرب شريك محتمل لها.", "Tap any site on the map to see what it could offer or need, and its nearest likely partner.")}</p>
       ${flowsTable()}
     </div>`;
   }
@@ -56,7 +55,7 @@
       <h3 dir="auto">${esc(f.n)}</h3>
       <p class="mp-loc">${icon("pin")} ${esc(M.wilName(f.w))} · <span class="num" dir="ltr">${f.lat.toFixed(4)}, ${f.lon.toFixed(4)}</span></p>
       ${side !== "z" ? `<div class="mp-mats"><small>${side === "s" ? tr("ما يمكن أن تعرضه (محتمل)", "What it could offer (possible)") : tr("ما يمكن أن تطلبه (محتمل)", "What it could need (possible)")}</small>
-        <div class="chips chips-s">${mats.map((k) => `<span class="chip">${esc(X.rmatName(k))}</span>`).join("")}</div></div>` : `<p class="small muted">${tr("منطقة صناعية: نقطة تجميع محتملة للنقل المشترك.", "Industrial area: a possible pooling point for shared transport.")}</p>`}
+        <div class="chips chips-s">${mats.map((k) => `<span class="chip">${esc(X.rmatName(k))}</span>`).join("")}</div></div>` : ``}
       ${links.length ? `<div class="mp-links"><small>${tr("أقرب شريك محتمل", "Nearest likely partner")}</small><ul>${links.slice(0, 4).map(({ l, o }) => `<li><button type="button" class="linkbtn" data-fac="${o.id}" dir="auto">${esc(o.n)}</button><span>${esc(X.rmatName(l.mat))} · ${U.num(nf(l.km, 1))} ${tr("كم", "km")}</span></li>`).join("")}</ul></div>` : ""}
       <p class="xs muted">${tr("المصدر:", "Source:")} ${srcName(f)} · <a href="${gmaps(f)}" target="_blank" rel="noopener">${tr("افتح الموقع", "Open location")}</a><br>${tr("لم تنضم للمنصة بعد. لا ننسب لها أي طلب أو كمية أو سعر.", "Has not joined the platform. No request, quantity or price is attributed to it.")}</p>
       <button type="button" class="btn btn-ghost btn-sm" data-back>${icon("arrow")} ${tr("رجوع للدليل", "Back to the guide")}</button>
@@ -72,7 +71,6 @@
       <h3>${esc(X.rmatName(d.mat))}</h3>
       <div class="mp-route"><span><i class="mk-dot s"></i>${esc(from)}</span><span class="mp-arrow">${icon("arrow")}</span><span><i class="mk-dot d"></i>${esc(to)}</span></div>
       <div class="rx-of-kv"><span><small>${tr("الكمية", "Quantity")}</small><b>${U.num(nf(d.t))} ${tr("طن", "t")}</b></span>${d.value ? `<span><small>${tr("القيمة واصلة", "Delivered value")}</small><b>${U.rial(d.value, 0)}</b></span>` : ""}<span><small>${tr("المسافة", "Distance")}</small><b>${U.num(nf(d.km || X.dist(d.a, d.b), 0))} ${tr("كم", "km")}</b></span></div>
-      <p class="xs muted">${tr("الأطراف بأسماء عامة (نوع المنشأة والولاية)، والصفقة للعرض.", "Parties are generic (type and wilayat); the deal is for the demo.")}</p>
       ${live ? `<a class="btn btn-cu btn-sm" href="#/requests/${encodeURIComponent(d.q.id)}">${icon("send")} ${tr("افتح الطلب", "Open the request")}</a> ` : ""}<button type="button" class="btn btn-ghost btn-sm" data-back>${icon("arrow")} ${tr("رجوع للدليل", "Back to the guide")}</button>
     </div>`;
   }
@@ -91,7 +89,6 @@
         <section class="wrap phead3d mp-head" data-tilt-zone>
           <p class="eyebrow">${tr("شمال الشرقية شبكة صناعية مترابطة", "North Al Sharqiyah as one industrial network")}</p>
           ${U.h3d(tr("خريطة *الترابط الصناعي", "The industrial *link map").split(" "))}
-          <p class="lead">${tr("مصانع ومحاجر وكسارات وورش حقيقية في الولايات الست، ومسارات تبيّن كيف تصبح مخلفات منشأة مورداً لمنشأة أخرى.", "Real factories, quarries, crushers and workshops across the six wilayat, with routes showing how one site's leftovers become another's input.")}</p>
           ${stats()}
         </section>
         <section class="wrap mp-wrap">
