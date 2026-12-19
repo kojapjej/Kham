@@ -38,8 +38,11 @@
   };
   /* ---------- textures (generated SVG, no images) ---------- */
   let _uid = 0;
+  /* real material photos (AI-generated illustrations): five materials x five variants, picked by the seed */
+  const PHOTO_TEX = ["powder", "slab", "dust", "soil", "metal"];
   function texture(mat, seedStr, w, h) {
     w = w || 400; h = h || 240;
+    if (PHOTO_TEX.indexOf(mat) >= 0) return `<img class="tex photo" src="img/mat/${mat}-${hash(seedStr || mat) % 5}.webp" alt="" loading="lazy" decoding="async" width="${w}" height="${h}">`;
     const m = TEX[mat] || TEX.powder;
     const id = "tx" + (++_uid);
     const seed = hash(seedStr || mat) % 997;

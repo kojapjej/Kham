@@ -325,3 +325,4 @@
 /* long example chips wrap instead of pushing the page wider */
 .chip-ex { white-space: normal; text-align: start; max-width: 100%; height: auto; line-height: 1.5; }
 .adv > *, .rp > *, .cert-wrap > * { min-width: 0; }
+img.tex.photo { object-fit: cover; display: block; }

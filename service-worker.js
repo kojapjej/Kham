@@ -1,6 +1,7 @@
 /* Tadweer — cache-first service worker for local files */
-const CACHE = "kham-v6-network";
-const ASSETS = ["./", "./index.html", "./css/app.css", "./css/retail.css",
+const CACHE = "kham-v7-network";
+const IMGS = ["powder", "slab", "dust", "soil", "metal"].flatMap((t) => [0, 1, 2, 3, 4].map((n) => "./img/mat/" + t + "-" + n + ".webp"));
+const ASSETS = [...IMGS, "./", "./index.html", "./css/app.css", "./css/retail.css",
   "./js/lib.js", "./js/rounds.js", "./js/market.js", "./js/ui.js", "./js/app.js",
   "./js/screen-market.js", "./js/screen-rounds.js", "./js/screen-advisor.js", "./js/screen-certs.js",
   "./css/kham-plus.css", "./vendor/leaflet.css", "./vendor/leaflet.js", "./js/kham-geo.js", "./js/kham-relief.js", "./js/network.js", "./js/screen-reverse.js", "./js/screen-map.js", "./js/screen-kpi.js",
