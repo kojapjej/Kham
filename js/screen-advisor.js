@@ -20,17 +20,15 @@
     { k: "layer", ar: "مزرعة دجاج بيّاض", en: "Layer-hen farm", kw: ["دجاج", "بياض", "بيض", "دواجن", "فراخ", "poultry", "layer", "hen", "egg", "chicken"], qty: 2,
       need: [
         { mat: "marble_white", proc: [4, "غربلة لحجم الحبيبات وتجفيف", "screening to grit size and drying"], whyAr: "الدجاجة البيّاضة تحتاج كالسيوم كثير عشان قشرة البيضة تطلع قوية. بودرة الرخام الأبيض النظيف هي كربونات كالسيوم.", whyEn: "Laying hens need a lot of calcium for strong eggshells. Clean white marble powder is calcium carbonate." },
-        { mat: "sawdust", proc: [3, "تجفيف وغربلة", "drying and screening"], whyAr: "فرشة أرضية للحظيرة تمتص الرطوبة.", whyEn: "Floor bedding for the barn that soaks up moisture." }
       ],
       caveatAr: "فقط بودرة جافة مطحونة من قصاصات رخام أبيض نظيفة. طين قص الرخام (السلج) مو للعلف أبداً، لأن فيه بقايا أدوات القص والراتنج. واطلب فحص مختبر لكل دفعة.",
       caveatEn: "Only dry-crushed powder from clean white marble offcuts. Marble cutting slurry is never for feed: it carries blade residue and resin. Ask for a lab test of every batch." },
     { k: "feed", ar: "مصنع أعلاف", en: "Feed mill", kw: ["اعلاف", "علف", "مطحنه", "طاحونه", "طحين", "مواشي", "feed", "mill", "fodder"], qty: 10,
       need: [
-        { mat: "date_pits", proc: [9, "تنظيف وتجفيف وطحن", "cleaning, drying and grinding"], whyAr: "نوى التمر المطحون مصدر طاقة وألياف يدخل في خلطات علف المواشي بدل جزء من الشعير.", whyEn: "Ground date pits add energy and fibre to livestock feed, replacing part of the barley." },
         { mat: "marble_white", proc: [2, "غربلة", "screening"], whyAr: "كالسيوم لخلطات الدواجن والمواشي.", whyEn: "Calcium for poultry and livestock mixes." }
       ],
-      caveatAr: "نوى التمر جزء من الخلطة فقط (عادة حتى 10–15%) وبإشراف مختص تغذية. وبودرة الرخام لازم تكون نظيفة وجافة، مو من طين القص.",
-      caveatEn: "Date pits are only part of the mix (usually up to 10–15%), with a nutritionist. Marble powder must be clean and dry, never from cutting slurry." },
+      caveatAr: "وبودرة الرخام لازم تكون نظيفة وجافة، مو من طين القص.",
+      caveatEn: "Marble powder must be clean and dry, never from cutting slurry." },
     { k: "brick", ar: "مصنع طابوق", en: "Block plant", kw: ["طابوق", "بلوك", "بلك", "طوب", "خرسانه", "اسمنت", "block", "brick", "concrete", "cement"], qty: 100,
       need: [
         { mat: "crusher_dust", proc: [0.6, "غربلة", "screening"], whyAr: "ناعم الكسارات يحل محل جزء من الرمل في خلطة الطابوق.", whyEn: "Crusher fines replace part of the sand in the block mix." },
@@ -46,12 +44,6 @@
         { mat: "crusher_dust", proc: [0, "بدون معالجة", "no processing"], whyAr: "ناعم الكسارات للردم وتسوية الطبقات.", whyEn: "Crusher fines for fill and levelling layers." }
       ],
       caveatAr: "الطبقات الإنشائية تحتاج موافقة المهندس وفحص تدرّج الحبيبات. ابدأ بالردم والطرق الترابية.", caveatEn: "Structural layers need the engineer's approval and a grading test. Start with fill and gravel roads." },
-    { k: "palm", ar: "مزرعة نخيل", en: "Date palm farm", kw: ["نخيل", "نخل", "نخله", "تربه", "سماد", "palm", "soil", "mulch", "compost", "~مزرعه", "~farm"], qty: 3,
-      need: [{ mat: "palm_fronds", proc: [6, "فرم", "shredding"], whyAr: "السعف المفروم غطاء للتربة يحفظ الرطوبة ويقلّل الري، ومع الوقت يصير سماد.", whyEn: "Shredded fronds are a soil cover that keeps moisture and cuts watering, and becomes compost over time." }],
-      caveatAr: "خذ السعف من مزارع سليمة (بدون سوسة النخيل الحمراء)، ولا تنقل سعف مصاب بين الولايات.", caveatEn: "Take fronds only from healthy farms (no red palm weevil), and never move infested fronds between wilayat." },
-    { k: "furniture", ar: "ورشة أثاث", en: "Furniture workshop", kw: ["اثاث", "نجاره", "نجار", "خشب", "جريد", "سلال", "حرف", "furniture", "carpentry", "wood", "craft"], qty: 1,
-      need: [{ mat: "palm_fronds", proc: [12, "فرز الجريد وتنظيفه وتجفيفه", "sorting, cleaning and drying the ribs"], whyAr: "الجريد المستقيم يصلح لأثاث وسلال وحرف تقليدية بدل خشب أو خيزران مستورد.", whyEn: "Straight palm ribs work for furniture, baskets and crafts instead of imported wood or cane.", newPrice: 250, newAr: "خيزران/خشب مستورد", newEn: "imported cane/wood" }],
-      caveatAr: "وإذا عندك نشارة خشب نظيفة، اعرضها في السوق — مزارع الدواجن تحتاجها فرشة.", caveatEn: "And if you have clean sawdust, list it on the market — poultry farms need it as bedding." }
   ];
   CASES.forEach((c) => (c.nkw = c.kw.map((k) => ({ w: k[0] === "~" ? 0.5 : 1, k: norm(k.replace(/^~/, "")) }))));
   const OTHER = { k: "other", ar: "أخرى", en: "Something else" };

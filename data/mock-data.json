@@ -31,14 +31,12 @@
       "wastes": [ { "material": "steel_offcuts", "tonnes_month": 48 } ] },
     { "id": "S6", "name_ar": "مصنع الشرقية للأنابيب البلاستيكية", "name_en": "Sharqiyah Plastic Pipes", "role": "source", "type": "plastics", "wilayat": "المضيبي", "lat": 22.578, "lng": 58.151, "employees": 45, "monthly_output_tonnes": 350, "waste_pct": 4,
       "wastes": [ { "material": "pvc_hdpe_scrap", "tonnes_month": 14 } ] },
-    { "id": "S7", "name_ar": "مصنع بدية للأثاث الخشبي", "name_en": "Bidiyah Wood Furniture", "role": "source", "type": "furniture", "wilayat": "بدية", "lat": 22.452, "lng": 58.801, "employees": 30, "monthly_output_tonnes": 90, "waste_pct": 15,
-      "wastes": [ { "material": "sawdust_wood_chips", "tonnes_month": 13 } ] },
     { "id": "B1", "name_ar": "مصنع القابل للطابوق والبلوك", "name_en": "Al Qabil Blocks Factory", "role": "buyer", "type": "block_factory", "wilayat": "القابل", "lat": 22.605, "lng": 58.689, "needs": [ { "material": "marble_slurry", "tonnes_month": 300, "max_price_omr_t": 1.5 }, { "material": "crusher_dust_fines", "tonnes_month": 2000, "max_price_omr_t": 2.0 } ] },
     { "id": "B2", "name_ar": "شركة الشمال للخرسانة الجاهزة", "name_en": "Shamal Ready-Mix", "role": "buyer", "type": "ready_mix", "wilayat": "المضيبي", "lat": 22.560, "lng": 58.101, "needs": [ { "material": "crusher_dust_fines", "tonnes_month": 1800, "max_price_omr_t": 2.5 }, { "material": "limestone_fines", "tonnes_month": 600, "max_price_omr_t": 2.0 } ] },
     { "id": "B3", "name_ar": "مصنع الواحة للدهانات والمعاجين", "name_en": "Oasis Paints & Putty", "role": "buyer", "type": "paints_fillers", "wilayat": "المضيبي (المدينة الصناعية)", "lat": 22.588, "lng": 58.160, "needs": [ { "material": "quarry_fines", "tonnes_month": 120, "max_price_omr_t": 9.0, "spec": "CaCO3 >= 95%, milled < 45 micron" } ] },
     { "id": "B4", "name_ar": "جمعية مزارعي سمد الشأن", "name_en": "Samad Al Shan Farmers Co-op", "role": "buyer", "type": "agriculture", "wilayat": "المضيبي", "lat": 22.790, "lng": 58.140, "needs": [ { "material": "limestone_fines", "tonnes_month": 150, "max_price_omr_t": 3.0 } ] },
     { "id": "B5", "name_ar": "ورشة حرفيي المضيبي للفسيفساء", "name_en": "Mudhaibi Mosaic Artisans", "role": "buyer", "type": "artisans", "wilayat": "المضيبي", "lat": 22.566, "lng": 58.125, "needs": [ { "material": "slab_offcuts", "tonnes_month": 6, "max_price_omr_t": 25.0 } ] },
-    { "id": "B6", "name_ar": "شركة الوسطى للأسمنت (افتراضية)", "name_en": "Wusta Cement (fictional)", "role": "buyer", "type": "cement", "wilayat": "أدم", "lat": 22.380, "lng": 57.520, "needs": [ { "material": "limestone_fines", "tonnes_month": 3000, "max_price_omr_t": 1.8 }, { "material": "sawdust_wood_chips", "tonnes_month": 40, "max_price_omr_t": 4.0, "use": "alternative fuel" } ] },
+    { "id": "B6", "name_ar": "شركة الوسطى للأسمنت (افتراضية)", "name_en": "Wusta Cement (fictional)", "role": "buyer", "type": "cement", "wilayat": "أدم", "lat": 22.380, "lng": 57.520, "needs": [ { "material": "limestone_fines", "tonnes_month": 3000, "max_price_omr_t": 1.8 } ] },
     { "id": "B7", "name_ar": "مصنع صحار لإعادة صهر الحديد (افتراضي)", "name_en": "Steel Remelt (fictional)", "role": "buyer", "type": "steel_recycler", "wilayat": "صحار", "lat": 24.360, "lng": 56.740, "needs": [ { "material": "steel_offcuts", "tonnes_month": 500, "max_price_omr_t": 95.0 } ] },
     { "id": "B8", "name_ar": "مصنع إعادة تدوير البلاستيك بالمضيبي (افتراضي)", "name_en": "Mudhaibi Plastic Regrind (fictional)", "role": "buyer", "type": "plastic_recycler", "wilayat": "المضيبي (المدينة الصناعية)", "lat": 22.591, "lng": 58.158, "needs": [ { "material": "pvc_hdpe_scrap", "tonnes_month": 40, "max_price_omr_t": 120.0 } ] }
   ],
@@ -51,7 +49,6 @@
     "limestone_fines": { "ar": "ناعم الحجر الجيري", "indicative_price_omr_t": [1, 3] },
     "overburden": { "ar": "ردم وتربة غطائية", "indicative_price_omr_t": [0, 0.5] },
     "steel_offcuts": { "ar": "قصاصات حديد", "indicative_price_omr_t": [70, 95] },
-    "pvc_hdpe_scrap": { "ar": "خردة PVC وHDPE", "indicative_price_omr_t": [60, 120] },
-    "sawdust_wood_chips": { "ar": "نشارة ورقائق خشب", "indicative_price_omr_t": [0, 4] }
+    "pvc_hdpe_scrap": { "ar": "خردة PVC وHDPE", "indicative_price_omr_t": [60, 120] }
   }
 }
