@@ -110,14 +110,14 @@
     { id: "l9", mat: "steel_scrap", wil: "IBR", qty: 18, price: 85, unit: "t", minKg: 500, level: "field", sAr: "ورش حدادة (تجميع)", sEn: "Metal workshops (pooled)" }
   ].map((o) => Object.assign({ demo: true }, o));
 
-  const userListings = () => store.get("td_listings", []);
+  const userListings = () => store.get("td_listings", []).filter((l) => MATS.some((m) => m.k === l.mat)); // drops saved listings of removed materials
   function addListing(o) {
     const list = userListings();
     const it = Object.assign({ id: "u" + Date.now().toString(36), level: "none", mine: true, unit: "t", minKg: 500, ts: Date.now() }, o);
     list.unshift(it); store.set("td_listings", list.slice(0, 20));
     return it;
   }
-  const listings = () => userListings().filter((l) => MATS.some((m) => m.k === l.mat)).concat(DEMO_LISTINGS);
+  const listings = () => userListings().concat(DEMO_LISTINGS);
   const listing = (id) => listings().find((l) => l.id === id);
 
   /* ---------- the 6-month distribution rounds (all demo examples) ---------- */
